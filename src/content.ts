@@ -24,7 +24,18 @@ export interface Section {
   questions?: QA[]
 }
 
-export type TechId = 'javascript' | 'typescript' | 'react'
+export type TechId =
+  | 'html'
+  | 'css'
+  | 'javascript'
+  | 'typescript'
+  | 'react'
+  | 'redux'
+  | 'nextjs'
+  | 'testing'
+  | 'git'
+  | 'dsa'
+  | 'senior'
 
 export interface Topic {
   tech: TechId
@@ -49,6 +60,34 @@ interface TechDef {
 }
 
 const TECH_DEFS: TechDef[] = [
+  {
+    id: 'html',
+    name: 'HTML',
+    short: 'H',
+    label: 'HTML',
+    badge: { bg: '#FFE4D6', fg: '#9A3412' },
+    folder: 'html',
+    parts: [
+      { name: 'Foundations', upTo: 3 },
+      { name: 'Forms, media & accessibility', upTo: 6 },
+      { name: 'SEO & browser APIs', upTo: 8 },
+      { name: 'Interview practice', upTo: 9 },
+    ],
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    short: 'C',
+    label: 'CSS',
+    badge: { bg: '#EDE3FF', fg: '#5B21B6' },
+    folder: 'css',
+    parts: [
+      { name: 'Foundations', upTo: 3 },
+      { name: 'Layout', upTo: 6 },
+      { name: 'Styling in practice', upTo: 9 },
+      { name: 'Interview practice', upTo: 10 },
+    ],
+  },
   {
     id: 'javascript',
     name: 'JavaScript',
@@ -92,6 +131,85 @@ const TECH_DEFS: TechDef[] = [
       { name: 'Building apps', upTo: 12 },
       { name: 'Advanced React', upTo: 16 },
       { name: 'Interview practice', upTo: 19 },
+    ],
+  },
+  {
+    id: 'redux',
+    name: 'Redux Toolkit',
+    short: 'RTK',
+    label: 'Redux',
+    badge: { bg: '#EEE5FA', fg: '#6B3FA0' },
+    folder: 'redux',
+    parts: [
+      { name: 'Core concepts', upTo: 4 },
+      { name: 'Async & server data', upTo: 6 },
+      { name: 'Best practices & interview', upTo: 8 },
+    ],
+  },
+  {
+    id: 'nextjs',
+    name: 'Next.js',
+    short: 'N',
+    label: 'Next',
+    badge: { bg: '#E7E9EE', fg: '#1D2939' },
+    folder: 'next',
+    parts: [
+      { name: 'Foundations', upTo: 3 },
+      { name: 'Rendering & data', upTo: 6 },
+      { name: 'Production', upTo: 9 },
+      { name: 'Interview practice', upTo: 10 },
+    ],
+  },
+  {
+    id: 'testing',
+    name: 'Unit Testing',
+    short: 'UT',
+    label: 'Tests',
+    badge: { bg: '#DDF3E5', fg: '#1E6B3F' },
+    folder: 'testing',
+    parts: [
+      { name: 'Testing basics', upTo: 3 },
+      { name: 'Testing React apps', upTo: 6 },
+      { name: 'Strategy & interview', upTo: 8 },
+    ],
+  },
+  {
+    id: 'git',
+    name: 'Git',
+    short: 'G',
+    label: 'Git',
+    badge: { bg: '#FFE2DC', fg: '#A63A1F' },
+    folder: 'git',
+    parts: [
+      { name: 'Everyday Git', upTo: 3 },
+      { name: 'Fixing & advanced', upTo: 5 },
+      { name: 'Interview practice', upTo: 6 },
+    ],
+  },
+  {
+    id: 'dsa',
+    name: 'DSA',
+    short: 'DS',
+    label: 'DSA',
+    badge: { bg: '#D9F1EE', fg: '#0F5E56' },
+    folder: 'dsa',
+    parts: [
+      { name: 'Basics', upTo: 3 },
+      { name: 'Core techniques', upTo: 7 },
+      { name: 'Data structures', upTo: 11 },
+      { name: 'Advanced', upTo: 13 },
+      { name: 'Revision', upTo: 14 },
+    ],
+  },
+  {
+    id: 'senior',
+    name: 'Senior Scenarios',
+    short: 'SQ',
+    label: 'Senior',
+    badge: { bg: '#F2F4F7', fg: '#1D2939' },
+    folder: 'senior',
+    parts: [
+      { name: 'Scenario questions', upTo: 4 },
     ],
   },
 ]
@@ -237,6 +355,7 @@ export interface Tech extends TechDef {
   partNames: string[]
   conceptCount: number
   questionCount: number
+  quizCount: number
 }
 
 export const techs: Tech[] = TECH_DEFS.map((def) => {
@@ -251,8 +370,19 @@ export const techs: Tech[] = TECH_DEFS.map((def) => {
     partNames: def.parts.map((p) => p.name),
     conceptCount: list.reduce((n, t) => n + t.sections.filter((s) => s.kind === 'concept').length, 0),
     questionCount: list.reduce((n, t) => n + t.sections.reduce((m, s) => m + (s.questions?.length ?? 0), 0), 0),
+    quizCount: list.reduce((n, t) => n + t.sections.filter((s) => s.kind === 'quiz').length, 0),
   }
 })
+
+// Topic slugs are global routes; prefix with the tech id if a title repeats across techs
+{
+  const seen = new Set<string>(techs.map((t) => t.id))
+  for (const tech of techs)
+    for (const t of tech.topics) {
+      if (seen.has(t.slug)) t.slug = `${tech.id}-${t.slug}`
+      seen.add(t.slug)
+    }
+}
 
 export const topics: Topic[] = techs.flatMap((t) => t.topics)
 export const techById = (id: TechId) => techs.find((t) => t.id === id)!

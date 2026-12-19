@@ -11,7 +11,11 @@ function topicSize(t: Topic) {
   return `${quiz || qa} questions`
 }
 
-const COMING_NEXT = ['HTML', 'CSS', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
+
+function countPhrase(items: [number, string][]) {
+  const parts = items.filter(([n]) => n > 0).map(([n, label]) => `${n} ${label}`)
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]
+}
 
 function Check({ done }: { done: boolean }) {
   return (
@@ -137,8 +141,13 @@ function Home({ tech, learned, lastTopic }: { tech: Tech; learned: string[]; las
       <header className="home__head">
         <h1>{tech.name}, one topic at a time.</h1>
         <p className="home__lede">
-          {list.length} topics, {tech.conceptCount} concepts and {tech.questionCount} interview questions for
-          frontend interviews. Read a topic, try the practice tasks, then mark it as learned.
+          {countPhrase([
+            [list.length, 'topics'],
+            [tech.conceptCount, tech.id === 'senior' ? 'scenarios' : 'concepts'],
+            [tech.quizCount, 'try-it-yourself problems'],
+            [tech.questionCount, 'interview questions'],
+          ])}{' '}
+          for frontend interviews. Read a topic, try the practice tasks, then mark it as learned.
         </p>
         <div className="home__actions">
           {resume ? (
@@ -197,7 +206,7 @@ function Home({ tech, learned, lastTopic }: { tech: Tech; learned: string[]; las
             {i < others.length - 1 ? ', ' : ''}
           </span>
         ))}
-        . Coming next: {COMING_NEXT.join(', ')}.
+        .
       </p>
     </div>
   )
