@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { topics, type Section, type Topic } from '../content'
-import { BlockView } from './Blocks'
+import { BlockView, CodeBlock } from './Blocks'
 
 interface Props {
   topic: Topic
@@ -38,6 +38,43 @@ function Questions({ section }: { section: Section }) {
         )
       })}
     </ol>
+  )
+}
+
+function Quiz({ section }: { section: Section }) {
+  const [shown, setShown] = useState(false)
+  const outputs: string[] = []
+  const codeBlocks = section.blocks.flatMap((b) => {
+    if (b.type !== 'code') return []
+    const kept = b.code
+      .split('\n')
+      .filter((line) => {
+        const m = line.match(/^\s*\/\/ Output: (.*)$/)
+        if (m) outputs.push(m[1])
+        return !m
+      })
+      .join('\n')
+    return [{ ...b, code: kept }]
+  })
+  const explanation = section.blocks.filter((b) => b.type !== 'code')
+  return (
+    <>
+      {codeBlocks.map((b, i) => (
+        <CodeBlock key={i} code={b.code} lang={b.lang} />
+      ))}
+      <p className="quiz__prompt">What does it print? Decide before you check.</p>
+      <button className="btn btn--ghost quiz__toggle" aria-expanded={shown} onClick={() => setShown(!shown)}>
+        {shown ? 'Hide answer' : 'Show answer'}
+      </button>
+      {shown && (
+        <div className="quiz__answer">
+          {outputs.length > 0 && <p className="quiz__output">{outputs.join(' / ')}</p>}
+          {explanation.map((b, i) => (
+            <BlockView key={i} block={b} />
+          ))}
+        </div>
+      )}
+    </>
   )
 }
 
@@ -109,6 +146,8 @@ export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearn
             </h2>
             {s.kind === 'questions' ? (
               <Questions section={s} />
+            ) : s.kind === 'quiz' ? (
+              <Quiz key={s.id} section={s} />
             ) : s.kind === 'practice' ? (
               <Practice section={s} slug={topic.slug} tasks={tasks} onToggle={onToggleTask} />
             ) : (
@@ -158,12 +197,16 @@ export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearn
         <p className="toc__title">On this page</p>
         <ul>
           {topic.sections.map((s) => (
-            <li key={s.id} className={s.kind !== 'concept' ? 'toc__extra' : ''}>
+            <li key={s.id} className={s.kind !== 'concept' && s.kind !== 'quiz' ? 'toc__extra' : ''}>
               <a href={`#/${topic.slug}/${s.id}`}>{s.title}</a>
             </li>
           ))}
         </ul>
-        <p className="toc__count">{concepts.length} concepts</p>
+        <p className="toc__count">
+          {concepts.length > 0
+            ? `${concepts.length} concepts`
+            : `${topic.sections.filter((s) => s.kind === 'quiz').length || topic.sections.length} questions`}
+        </p>
       </aside>
     </div>
   )

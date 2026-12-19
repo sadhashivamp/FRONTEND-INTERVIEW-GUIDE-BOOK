@@ -125,6 +125,66 @@ for (let key in user) {
 }
 ```
 ---
+### 🔹 Getters & Setters on Objects
+> get and set let a property run a function when it is read or written, while still looking like a normal property.
+```js
+const user = {
+  first: "Sadha",
+  last: "Shivam",
+  get fullName() {
+    return `${this.first} ${this.last}`;
+  },
+  set fullName(v) {
+    [this.first, this.last] = v.split(" ");
+  },
+};
+user.fullName; // "Sadha Shivam"
+user.fullName = "Chinna P";
+user.first; // "Chinna"
+```
+---
+### 🔹 Object.defineProperty()
+> defineProperty() adds a property with fine control: writable (can change), enumerable (shows in loops/keys), configurable (can be deleted or redefined). All three default to false.
+```js
+const config = {};
+Object.defineProperty(config, "apiKey", {
+  value: "abc",
+  writable: false,
+  enumerable: false,
+});
+config.apiKey = "xyz"; // ignored (error in strict mode)
+Object.keys(config); // [] → not enumerable
+```
+---
+### 🔹 Proxy & Reflect 🆕
+> A Proxy wraps an object and intercepts operations like reading, writing and deleting properties through "traps". Reflect provides the default behaviour for each trap. Used for validation, logging and reactivity (Vue 3 uses Proxy).
+```js
+const user = { name: "A", age: 25 };
+
+const safeUser = new Proxy(user, {
+  get(target, key) {
+    return key in target ? Reflect.get(target, key) : `No ${String(key)}`;
+  },
+  set(target, key, value) {
+    if (key === "age" && typeof value !== "number") {
+      throw new TypeError("Age must be a number");
+    }
+    return Reflect.set(target, key, value);
+  },
+});
+
+safeUser.city; // "No city"
+safeUser.age = "old"; // ❌ TypeError
+```
+---
+### 🔹 Optional: Object.groupBy() 🆕
+> Object.groupBy() (ES2024) groups array items into an object by a key returned from a callback.
+```js
+const people = [{ name: "A", dept: "UI" }, { name: "B", dept: "API" }, { name: "C", dept: "UI" }];
+Object.groupBy(people, (p) => p.dept);
+// { UI: [{...A}, {...C}], API: [{...B}] }
+```
+---
 ### ⚖️ Dot vs Bracket Notation
 | Dot Notation | Bracket Notation |
 | obj.name | obj["name"] |
@@ -150,3 +210,6 @@ for (let key in user) {
 - Difference between Object.freeze() and Object.seal()? → freeze() prevents any modification, while seal() allows updating existing properties but prevents adding or deleting.
 - What does Object.keys() return? → An array containing all the property names of an object.
 - What does Object.entries() return? → An array of key-value pairs.
+- What is a getter/setter? → A property backed by a function that runs on read (get) or write (set).
+- What is a Proxy? → A wrapper that intercepts operations on an object (get, set, delete) using traps.
+- What are writable, enumerable and configurable? → Property flags controlling change, visibility in loops, and deletion/redefinition.

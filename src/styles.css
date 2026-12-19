@@ -571,6 +571,40 @@ tbody tr:last-child > * {
   }
 }
 
+/* output quiz */
+.quiz__prompt {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.quiz__toggle {
+  padding: 7px 14px;
+  font-size: 14px;
+}
+.quiz__answer {
+  margin-top: 14px;
+  padding: 14px 16px 2px;
+  border-left: 3px solid var(--done);
+  background: color-mix(in srgb, var(--done) 7%, transparent);
+  border-radius: 0 10px 10px 0;
+  animation: reveal 0.18s ease-out;
+}
+.quiz__output {
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+.quiz__answer .definition {
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+.quiz__answer .definition mark {
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
 /* practice tasks */
 .tasks {
   list-style: none;

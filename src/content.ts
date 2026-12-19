@@ -7,7 +7,7 @@ export type Block =
   | { type: 'list'; ordered: boolean; items: string[] }
   | { type: 'table'; head: string[]; rows: string[][] }
 
-export type SectionKind = 'concept' | 'compare' | 'example' | 'revision' | 'questions' | 'practice'
+export type SectionKind = 'concept' | 'compare' | 'example' | 'revision' | 'questions' | 'practice' | 'quiz'
 
 export interface QA {
   q: string
@@ -40,8 +40,8 @@ const PARTS: { name: string; upTo: number }[] = [
   { name: 'Functions & scope', upTo: 15 },
   { name: 'Working with data', upTo: 22 },
   { name: 'Async JavaScript', upTo: 27 },
-  { name: 'Browser & DOM', upTo: 31 },
-  { name: 'Interview patterns', upTo: 33 },
+  { name: 'Browser & DOM', upTo: 34 },
+  { name: 'Interview practice', upTo: 38 },
 ]
 
 export const partNames = PARTS.map((p) => p.name)
@@ -56,7 +56,7 @@ function cleanTitle(raw: string) {
   const mustKnow = raw.includes('⭐')
   const modern = raw.includes('🆕')
   const title = raw
-    .replace(/[🔹⭐🆕🎯✍️💡⚖️📋⚠️🧪🌍📌🔄🏁]/gu, '')
+    .replace(/[🔹⭐🆕🎯✍️💡⚖️📋⚠️🧪🌍📌🔄🏁❓]/gu, '')
     .replace(/\uFE0F/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -64,6 +64,7 @@ function cleanTitle(raw: string) {
 }
 
 function kindFor(raw: string): SectionKind {
+  if (raw.includes('❓')) return 'quiz'
   if (raw.includes('🎯')) return 'questions'
   if (raw.includes('✍')) return 'practice'
   if (raw.includes('⚖') || raw.includes('📋')) return 'compare'

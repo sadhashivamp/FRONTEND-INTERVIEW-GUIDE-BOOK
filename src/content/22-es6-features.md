@@ -121,6 +121,13 @@ import { add as sum } from "./math.js"; // rename
 | Import with the same name in { } | Import with any name, no { } |
 | import { add } from "./math" | import multiply from "./math" |
 ---
+### ⚖️ CommonJS vs ES Modules
+| CommonJS (Node, older) | ES Modules (modern) |
+| require() / module.exports | import / export |
+| Loaded synchronously at runtime | Static, analysed before running |
+| Can require conditionally anywhere | Imports at top (or dynamic import()) |
+| No tree shaking | Supports tree shaking |
+---
 ### 🔹 Dynamic Import 🆕
 > import() loads a module only when it is needed and returns a promise. It is used for code splitting and lazy loading (React.lazy uses it).
 ```js
@@ -146,6 +153,7 @@ const Dashboard = React.lazy(() => import("./Dashboard"));
 - What is the difference between named and default exports? → Many named exports per file imported with { }; only one default export, imported with any name.
 - What is dynamic import and where is it used? → import() loads a module on demand and returns a promise; used for code splitting and React.lazy.
 - What does [...new Set(arr)] do? → Removes duplicates from an array.
+- Difference between CommonJS and ES Modules? → require/module.exports and runtime loading vs static import/export with tree shaking.
 ### ✍️ Practice Task
 - Destructure name, city (nested) and a default role from a user object in one line.
 - Merge two objects where the second one overrides the first.

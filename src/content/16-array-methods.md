@@ -156,6 +156,50 @@ const result = numbers.flatMap((num) => [num, num * 2]);
 console.log(result); // [1, 2, 2, 4, 3, 6]
 ```
 ---
+### 🔹 sort() Default Pitfall ⭐
+> Without a compare function, sort() converts items to strings and sorts them alphabetically, so numbers sort wrongly. Always pass (a, b) => a - b for numbers. sort() also changes the original array.
+```js
+[10, 1, 5, 100].sort(); // [1, 10, 100, 5] ❌ string order
+[10, 1, 5, 100].sort((a, b) => a - b); // [1, 5, 10, 100] ✅ ascending
+[10, 1, 5, 100].sort((a, b) => b - a); // [100, 10, 5, 1] descending
+
+const users = [{ name: "B", age: 30 }, { name: "A", age: 25 }];
+users.sort((a, b) => a.name.localeCompare(b.name)); // by name
+```
+---
+### 🔹 Array.from(), Array.of() & fill()
+> Array.from() creates an array from an iterable or array-like value (NodeList, string, Set) and can map at the same time. Array.of() creates an array from its arguments. fill() fills slots with one value.
+```js
+Array.from("abc"); // ["a", "b", "c"]
+Array.from(new Set([1, 1, 2])); // [1, 2]
+Array.from({ length: 3 }, (_, i) => i + 1); // [1, 2, 3]
+Array.of(7); // [7] (new Array(7) makes 7 empty slots!)
+new Array(3).fill(0); // [0, 0, 0]
+```
+---
+### 🔹 Array.isArray()
+> typeof [] returns "object", so use Array.isArray() to check for arrays.
+```js
+Array.isArray([1, 2]); // true
+Array.isArray({ length: 2 }); // false
+```
+---
+### 🔹 Non-mutating Versions 🆕
+> ES2023 added copies of mutating methods that return a new array and leave the original unchanged: toSorted(), toReversed(), toSpliced() and with(). Useful in React state updates.
+```js
+const nums = [3, 1, 2];
+const sorted = nums.toSorted(); // [1, 2, 3]
+nums; // [3, 1, 2] → unchanged
+nums.with(0, 99); // [99, 1, 2]
+nums.findLast((n) => n > 1); // 2
+```
+---
+### ⚖️ Mutating vs Non-mutating Methods
+| Mutate the original | Return a new array |
+| push, pop, shift, unshift | map, filter, slice, concat |
+| splice, sort, reverse | flat, flatMap, toSorted, toReversed |
+| fill, copyWithin | toSpliced, with |
+---
 ### ⚖️ map() vs filter() vs reduce()
 | Method | Returns | Use Case |
 | map() | New Array | Transform data |
@@ -171,3 +215,17 @@ console.log(result); // [1, 2, 2, 4, 3, 6]
 | find() | filter() |
 | Returns first matching element | Returns all matching elements |
 | Returns object/value | Returns array |
+---
+### 🎯 Interview Questions
+- Difference between map and forEach? → map returns a new array; forEach returns undefined and is used for side effects.
+- Difference between slice and splice? → slice copies a part without changing the array; splice changes the original.
+- Why does [10, 1, 5].sort() give [1, 10, 5]? → Default sort compares strings; pass (a, b) => a - b.
+- Which array methods mutate the original array? → push, pop, shift, unshift, splice, sort, reverse, fill.
+- How do you remove duplicates from an array? → [...new Set(arr)]
+- How do you check if a value is an array? → Array.isArray(value)
+- Difference between find and filter? → find returns the first match; filter returns an array of all matches.
+### ✍️ Practice Task
+- Use reduce to count how many times each fruit appears in an array.
+- Sort an array of products by price, then by name.
+- Get the total price of a cart with reduce.
+- Flatten [1, [2, [3, [4]]]] fully with flat(Infinity).
