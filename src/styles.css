@@ -170,9 +170,9 @@ button {
 .tech-switch__tab {
   flex: 1;
   text-align: center;
-  padding: 7px 8px;
+  padding: 7px 4px;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;

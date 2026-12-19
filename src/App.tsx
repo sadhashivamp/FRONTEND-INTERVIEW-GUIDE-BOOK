@@ -11,7 +11,7 @@ function topicSize(t: Topic) {
   return `${quiz || qa} questions`
 }
 
-const COMING_NEXT = ['HTML', 'CSS', 'React', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
+const COMING_NEXT = ['HTML', 'CSS', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
 
 function Check({ done }: { done: boolean }) {
   return (
@@ -236,7 +236,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         <input
           ref={input}
           className="dialog__input"
-          placeholder="Search a concept, e.g. closure, generics, event loop"
+          placeholder="Search a concept, e.g. closure, generics, useEffect"
           value={q}
           onChange={(e) => {
             setQ(e.target.value)

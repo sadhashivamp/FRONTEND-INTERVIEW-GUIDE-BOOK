@@ -1,6 +1,6 @@
 # Frontend Interview Guide
 
-Frontend interview notes, one topic at a time: JavaScript and TypeScript so far. The content comes from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook: 39 topics, from how JS runs through closures, `this`, the event loop, promises, the DOM, events, browser APIs, networking and security, plus interview practice: debounce, polyfills, coding questions, tricky output questions and the top interview questions with answers.
+Frontend interview notes, one topic at a time: JavaScript, TypeScript and React so far. The content comes from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook: 39 topics, from how JS runs through closures, `this`, the event loop, promises, the DOM, events, browser APIs, networking and security, plus interview practice: debounce, polyfills, coding questions, tricky output questions and the top interview questions with answers.
 
 **Live:** https://sadhashivamp.github.io/FRONTEND-INTERVIEW-GUIDE-BOOK/
 
@@ -15,7 +15,7 @@ Frontend interview notes, one topic at a time: JavaScript and TypeScript so far.
 
 ## Editing content
 
-Each tech has a folder in `src/content/` (`js/`, `ts/`), and each topic is a markdown file in it, e.g. `js/13-closures.md` or `ts/06-generics.md`. New techs are registered in `TECH_DEFS` in `src/content.ts`. Topic format:
+Each tech has a folder in `src/content/` (`js/`, `ts/`, `react/`), and each topic is a markdown file in it, e.g. `js/13-closures.md` or `ts/06-generics.md`. New techs are registered in `TECH_DEFS` in `src/content.ts`. Topic format:
 
 ```md
 ## Topic title

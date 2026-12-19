@@ -24,7 +24,7 @@ export interface Section {
   questions?: QA[]
 }
 
-export type TechId = 'javascript' | 'typescript'
+export type TechId = 'javascript' | 'typescript' | 'react'
 
 export interface Topic {
   tech: TechId
@@ -71,6 +71,19 @@ const TECH_DEFS: TechDef[] = [
       { name: 'Typing your code', upTo: 7 },
       { name: 'Advanced TypeScript', upTo: 11 },
       { name: 'TypeScript in practice', upTo: 14 },
+    ],
+  },
+  {
+    id: 'react',
+    name: 'React',
+    short: 'R',
+    folder: 'react',
+    parts: [
+      { name: 'Foundations', upTo: 5 },
+      { name: 'Hooks & lifecycle', upTo: 9 },
+      { name: 'Building apps', upTo: 12 },
+      { name: 'Advanced React', upTo: 14 },
+      { name: 'Interview practice', upTo: 17 },
     ],
   },
 ]
