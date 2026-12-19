@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Section, Topic } from '../content'
+import { topics, type Section, type Topic } from '../content'
 import { BlockView } from './Blocks'
 
 interface Props {
@@ -86,7 +86,7 @@ export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearn
       <article className="topic">
         <header className="topic__head">
           <p className="topic__meta">
-            <span>Topic {topic.number} of 24</span>
+            <span>Topic {topic.number} of {topics.length}</span>
             <span>{topic.part}</span>
             <span>{topic.minutes} min read</span>
           </p>

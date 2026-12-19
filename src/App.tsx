@@ -101,8 +101,8 @@ function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | n
       <header className="home__head">
         <h1>JavaScript, one topic at a time.</h1>
         <p className="home__lede">
-          {topics.length} topics, {conceptCount} concepts and {questionCount} interview questions from your Notion
-          guide. Read a topic, try the practice tasks, then mark it as learned.
+          {topics.length} topics, {conceptCount} concepts and {questionCount} interview questions for frontend
+          interviews. Read a topic, try the practice tasks, then mark it as learned.
         </p>
         {resume ? (
           <a className="btn btn--primary btn--lg" href={`#/${resume.slug}`}>

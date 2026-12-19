@@ -38,8 +38,10 @@ export interface Topic {
 const PARTS: { name: string; upTo: number }[] = [
   { name: 'Foundations', upTo: 8 },
   { name: 'Functions & scope', upTo: 15 },
-  { name: 'Working with data', upTo: 21 },
-  { name: 'Async JavaScript', upTo: 24 },
+  { name: 'Working with data', upTo: 22 },
+  { name: 'Async JavaScript', upTo: 27 },
+  { name: 'Browser & DOM', upTo: 31 },
+  { name: 'Interview patterns', upTo: 33 },
 ]
 
 export const partNames = PARTS.map((p) => p.name)
