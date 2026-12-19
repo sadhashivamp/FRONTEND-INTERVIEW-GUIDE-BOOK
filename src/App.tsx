@@ -45,74 +45,81 @@ function Sidebar({
   return (
     <>
       <div className={`scrim ${open ? 'scrim--show' : ''}`} onClick={onClose} />
-      <nav className={`sidebar ${open ? 'sidebar--open' : ''}`} aria-label="Topics">
-        <a href={`#/${tech.id}`} className="brand" onClick={onClose}>
-          <span className="brand__mark">{tech.short}</span>
-          <span>
-            <span className="brand__name">Frontend Interview Guide</span>
-            <span className="brand__sub">{tech.name} notes</span>
-          </span>
-        </a>
-
-        <div className="tech-switch" role="tablist" aria-label="Choose a technology">
+      <div className={`navwrap ${open ? 'navwrap--open' : ''}`}>
+        <nav className="rail" aria-label="Subjects">
+          <a href={`#/${tech.id}`} className="rail__logo" onClick={onClose} aria-label="Frontend Interview Guide home">
+            FIG
+          </a>
           {techs.map((t) => (
             <a
               key={t.id}
               href={`#/${t.id}`}
-              role="tab"
-              aria-selected={t.id === tech.id}
-              className={`tech-switch__tab ${t.id === tech.id ? 'tech-switch__tab--active' : ''}`}
+              className={`rail__item ${t.id === tech.id ? 'rail__item--active' : ''}`}
+              aria-current={t.id === tech.id ? 'true' : undefined}
+              aria-label={t.name}
+              title={t.name}
               onClick={onClose}
             >
-              {t.name}
+              <span className="rail__badge" style={{ background: t.badge.bg, color: t.badge.fg }} aria-hidden="true">
+                {t.short}
+              </span>
+              <span className="rail__label" aria-hidden="true">
+                {t.label}
+              </span>
             </a>
           ))}
-        </div>
+        </nav>
 
-        <div className="progress" aria-label={`${done} of ${tech.topics.length} ${tech.name} topics learned`}>
-          <div className="progress__bar">
-            <span style={{ width: `${pct}%` }} />
-          </div>
-          <p>
-            {done} of {tech.topics.length} topics learned
-          </p>
-        </div>
+        <nav className="sidebar" aria-label={`${tech.name} topics`}>
+          <a href={`#/${tech.id}`} className="sidebar__title" onClick={onClose}>
+            {tech.name}
+          </a>
 
-        <button className="search-trigger" onClick={onSearch}>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <span>Search concepts</span>
-          <kbd>/</kbd>
-        </button>
-
-        <div className="toc-list">
-          {tech.partNames.map((part) => (
-            <div key={part} className="part">
-              <p className="part__name">{part}</p>
-              <ol>
-                {tech.topics
-                  .filter((t) => t.part === part)
-                  .map((t) => (
-                    <li key={t.slug}>
-                      <a
-                        href={`#/${t.slug}`}
-                        className={`navlink ${current === t.slug ? 'navlink--active' : ''}`}
-                        aria-current={current === t.slug ? 'page' : undefined}
-                        onClick={onClose}
-                      >
-                        <span className="navlink__num">{t.number}</span>
-                        <span className="navlink__title">{t.title}</span>
-                        <Check done={learned.includes(t.slug)} />
-                      </a>
-                    </li>
-                  ))}
-              </ol>
+          <div className="progress" aria-label={`${done} of ${tech.topics.length} ${tech.name} topics learned`}>
+            <div className="progress__bar">
+              <span style={{ width: `${pct}%` }} />
             </div>
-          ))}
-        </div>
-      </nav>
+            <p>
+              {done} of {tech.topics.length} topics learned
+            </p>
+          </div>
+
+          <button className="search-trigger" onClick={onSearch}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            <span>Search all techs</span>
+            <kbd>/</kbd>
+          </button>
+
+          <div className="toc-list">
+            {tech.partNames.map((part) => (
+              <div key={part} className="part">
+                <p className="part__name">{part}</p>
+                <ol>
+                  {tech.topics
+                    .filter((t) => t.part === part)
+                    .map((t) => (
+                      <li key={t.slug}>
+                        <a
+                          href={`#/${t.slug}`}
+                          className={`navlink ${current === t.slug ? 'navlink--active' : ''}`}
+                          aria-current={current === t.slug ? 'page' : undefined}
+                          onClick={onClose}
+                        >
+                          <span className="navlink__num">{t.number}</span>
+                          <span className="navlink__title">{t.title}</span>
+                          <Check done={learned.includes(t.slug)} />
+                        </a>
+                      </li>
+                    ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </nav>
+      </div>
     </>
   )
 }
@@ -335,7 +342,25 @@ export default function App() {
               <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </button>
-          <span className="topbar__title">{topic ? topic.title : 'Frontend Interview Guide'}</span>
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <a href={`#/${tech.id}`} className="crumbs__tech">
+              {tech.name}
+            </a>
+            {topic && (
+              <>
+                <span className="crumbs__sep crumbs__part" aria-hidden="true">
+                  /
+                </span>
+                <span className="crumbs__part">{topic.part}</span>
+                <span className="crumbs__sep" aria-hidden="true">
+                  /
+                </span>
+                <span className="crumbs__current" aria-current="page">
+                  {topic.title}
+                </span>
+              </>
+            )}
+          </nav>
           <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="Search concepts">
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
               <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />

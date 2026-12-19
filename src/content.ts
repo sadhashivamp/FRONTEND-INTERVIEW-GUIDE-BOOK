@@ -42,6 +42,8 @@ interface TechDef {
   id: TechId
   name: string
   short: string
+  label: string
+  badge: { bg: string; fg: string }
   folder: string
   parts: { name: string; upTo: number }[]
 }
@@ -51,6 +53,8 @@ const TECH_DEFS: TechDef[] = [
     id: 'javascript',
     name: 'JavaScript',
     short: 'JS',
+    label: 'JS',
+    badge: { bg: '#FFF3B0', fg: '#5C4A00' },
     folder: 'js',
     parts: [
       { name: 'Foundations', upTo: 8 },
@@ -65,6 +69,8 @@ const TECH_DEFS: TechDef[] = [
     id: 'typescript',
     name: 'TypeScript',
     short: 'TS',
+    label: 'TS',
+    badge: { bg: '#DCE8FF', fg: '#1E4FA8' },
     folder: 'ts',
     parts: [
       { name: 'Getting started', upTo: 4 },
@@ -77,6 +83,8 @@ const TECH_DEFS: TechDef[] = [
     id: 'react',
     name: 'React',
     short: 'R',
+    label: 'React',
+    badge: { bg: '#D9F6FB', fg: '#0E6476' },
     folder: 'react',
     parts: [
       { name: 'Foundations', upTo: 5 },

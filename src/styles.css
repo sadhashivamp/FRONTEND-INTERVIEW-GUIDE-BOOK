@@ -110,87 +110,117 @@ button {
   min-width: 0;
 }
 
-.sidebar {
+.navwrap {
   position: sticky;
   top: 0;
   height: 100vh;
-  width: var(--sidebar-w);
+  display: flex;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.rail {
+  width: 76px;
+  flex-shrink: 0;
+  background: #1d2939;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 0;
+  overflow-y: auto;
+}
+[data-theme='dark'] .rail {
+  background: #0f1217;
+  border-right: 1px solid var(--rule);
+}
+.rail__logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #ffe14d;
+  color: #1d2939;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.rail__item {
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0 6px;
+  border-radius: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.rail__item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.rail__item--active {
+  background: rgba(255, 255, 255, 0.14);
+}
+.rail__item--active .rail__badge {
+  box-shadow: 0 0 0 2px #1d2939, 0 0 0 4px #ffe14d;
+}
+[data-theme='dark'] .rail__item--active .rail__badge {
+  box-shadow: 0 0 0 2px #0f1217, 0 0 0 4px #ffe14d;
+}
+.rail__badge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.rail__label {
+  font-size: 11px;
+  color: #c9d0da;
+}
+.rail__item--active .rail__label {
+  color: #fff;
+  font-weight: 600;
+}
+.rail__item:focus-visible,
+.rail__logo:focus-visible {
+  outline: 2px solid #ffe14d;
+  outline-offset: 1px;
+}
+
+.sidebar {
+  width: 290px;
   flex-shrink: 0;
   background: var(--sidebar);
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  padding: 20px 14px 0;
+  padding: 22px 14px 0;
   overflow: hidden;
+  box-sizing: border-box;
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  padding: 4px 6px;
-}
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 7px;
-  background: #1d2939;
-  color: #ffe14d;
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: 14px;
-}
-[data-theme='dark'] .brand__mark {
-  background: #f7df1e;
-  color: #1d2939;
-}
-.brand__name {
-  display: block;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.25;
-}
-.brand__sub {
-  display: block;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.tech-switch {
-  display: flex;
-  gap: 4px;
-  margin: 18px 0 0;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--rule);
-}
-.tech-switch__tab {
-  flex: 1;
-  text-align: center;
-  padding: 7px 4px;
-  border-radius: 7px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--muted);
+.sidebar__title {
+  padding: 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
-.tech-switch__tab:hover {
-  color: var(--ink);
-}
-.tech-switch__tab--active {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
-}
+
 .home__next a {
   color: var(--ink);
   font-weight: 600;
 }
 .progress {
-  margin: 16px 6px 14px;
+  margin: 12px 6px 14px;
 }
 .progress__bar {
   height: 6px;
@@ -316,13 +346,30 @@ kbd {
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--rule);
 }
-.topbar__title {
+.crumbs {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.crumbs__tech {
+  color: var(--muted);
+  text-decoration: none;
+}
+.crumbs__tech:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.crumbs__current {
+  color: var(--ink);
   font-weight: 600;
-  font-size: 15px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .icon-btn {
   display: grid;
@@ -967,16 +1014,25 @@ tbody tr:last-child > * {
 }
 
 @media (max-width: 900px) {
-  .sidebar {
+  .navwrap {
     position: fixed;
-    z-index: 40;
     left: 0;
+    top: 0;
+    height: 100%;
     transform: translateX(-100%);
     transition: transform 0.22s ease;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
   }
-  .sidebar--open {
+  .navwrap--open {
     transform: none;
+  }
+  .sidebar {
+    width: min(290px, calc(100vw - 76px - 24px));
+  }
+  .crumbs__tech,
+  .crumbs__sep,
+  .crumbs__part {
+    display: none;
   }
   .scrim {
     display: block;
