@@ -41,7 +41,7 @@ const PARTS: { name: string; upTo: number }[] = [
   { name: 'Working with data', upTo: 22 },
   { name: 'Async JavaScript', upTo: 27 },
   { name: 'Browser & DOM', upTo: 34 },
-  { name: 'Interview practice', upTo: 38 },
+  { name: 'Interview practice', upTo: 39 },
 ]
 
 export const partNames = PARTS.map((p) => p.name)

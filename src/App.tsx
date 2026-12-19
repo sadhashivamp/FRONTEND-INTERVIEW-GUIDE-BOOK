@@ -96,6 +96,7 @@ function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | n
     topics.find((t) => t.slug === lastTopic && !learned.includes(t.slug)) ??
     topics.find((t) => !learned.includes(t.slug))
   const started = learned.length > 0 || !!lastTopic
+  const topQuestions = topics.find((t) => t.slug === 'top-javascript-interview-questions')
   return (
     <div className="home">
       <header className="home__head">
@@ -104,13 +105,20 @@ function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | n
           {topics.length} topics, {conceptCount} concepts and {questionCount} interview questions for frontend
           interviews. Read a topic, try the practice tasks, then mark it as learned.
         </p>
-        {resume ? (
-          <a className="btn btn--primary btn--lg" href={`#/${resume.slug}`}>
-            {started ? `Continue with ${resume.title}` : `Start with ${resume.title}`}
-          </a>
-        ) : (
-          <p className="home__done">You've learned every topic. Pick any one below to revise.</p>
-        )}
+        <div className="home__actions">
+          {resume ? (
+            <a className="btn btn--primary btn--lg" href={`#/${resume.slug}`}>
+              {started ? `Continue with ${resume.title}` : `Start with ${resume.title}`}
+            </a>
+          ) : (
+            <p className="home__done">You've learned every topic. Pick any one below to revise.</p>
+          )}
+          {topQuestions && (
+            <a className="btn btn--ghost btn--lg" href={`#/${topQuestions.slug}`}>
+              Practice top interview questions
+            </a>
+          )}
+        </div>
       </header>
 
       <div className="home__parts">

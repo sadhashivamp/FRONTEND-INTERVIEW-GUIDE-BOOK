@@ -205,7 +205,10 @@ export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearn
         <p className="toc__count">
           {concepts.length > 0
             ? `${concepts.length} concepts`
-            : `${topic.sections.filter((s) => s.kind === 'quiz').length || topic.sections.length} questions`}
+            : `${
+                topic.sections.filter((s) => s.kind === 'quiz').length ||
+                topic.sections.reduce((n, s) => n + (s.questions?.length ?? 0), 0)
+              } questions`}
         </p>
       </aside>
     </div>

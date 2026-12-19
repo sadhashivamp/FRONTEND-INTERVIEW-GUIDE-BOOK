@@ -1,12 +1,12 @@
 # Frontend Interview Guide
 
-JavaScript interview notes, one topic at a time. The content comes from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook: 38 topics, from how JS runs through closures, `this`, the event loop, promises, the DOM, events, browser APIs, networking and security, plus interview practice: debounce, polyfills, coding questions and tricky output questions.
+JavaScript interview notes, one topic at a time. The content comes from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook: 39 topics, from how JS runs through closures, `this`, the event loop, promises, the DOM, events, browser APIs, networking and security, plus interview practice: debounce, polyfills, coding questions, tricky output questions and the top interview questions with answers.
 
 **Live:** https://sadhashivamp.github.io/FRONTEND-INTERVIEW-GUIDE-BOOK/
 
 ## Features
 
-- 38 topics in study order, grouped into Foundations, Functions & scope, Working with data, Async JavaScript, Browser & DOM, and Interview practice
+- 39 topics in study order, grouped into Foundations, Functions & scope, Working with data, Async JavaScript, Browser & DOM, and Interview practice
 - Highlighted definitions, syntax-highlighted code with a copy button, and comparison tables
 - Interview questions with show/hide answers, and practice tasks you can tick off
 - Mark topics as learned and track your progress (saved in your browser)
@@ -15,7 +15,7 @@ JavaScript interview notes, one topic at a time. The content comes from my Notio
 
 ## Editing content
 
-Each topic is a markdown file in `src/content/` (`01-intro.md` … `38-output-questions.md`):
+Each topic is a markdown file in `src/content/` (`01-intro.md` … `39-top-interview-questions.md`):
 
 ```md
 ## Topic title

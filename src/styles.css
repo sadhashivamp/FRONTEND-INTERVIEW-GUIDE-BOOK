@@ -780,6 +780,11 @@ tbody tr:last-child > * {
   margin: 0 0 26px;
   max-width: 58ch;
 }
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .home__done {
   font-weight: 600;
 }
