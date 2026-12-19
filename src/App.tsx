@@ -3,6 +3,14 @@ import { conceptCount, partNames, questionCount, topics, type Topic } from './co
 import { useHashRoute, useProgress, useTheme } from './store'
 import { TopicPage } from './components/TopicPage'
 
+function topicSize(t: Topic) {
+  const concepts = t.sections.filter((s) => s.kind === 'concept').length
+  if (concepts > 0) return `${concepts} concepts`
+  const quiz = t.sections.filter((s) => s.kind === 'quiz').length
+  const qa = t.sections.reduce((n, s) => n + (s.questions?.length ?? 0), 0)
+  return `${quiz || qa} questions`
+}
+
 const COMING_NEXT = ['TypeScript', 'HTML', 'CSS', 'React', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
 
 function Check({ done }: { done: boolean }) {
@@ -141,7 +149,7 @@ function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | n
                       <span className="row__body">
                         <span className="row__title">{t.title}</span>
                         <span className="row__meta">
-                          {t.sections.filter((s) => s.kind === 'concept').length} concepts, {t.minutes} min
+                          {topicSize(t)}, {t.minutes} min
                         </span>
                       </span>
                       <Check done={learned.includes(t.slug)} />
