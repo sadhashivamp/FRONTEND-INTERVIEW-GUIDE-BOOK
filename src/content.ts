@@ -82,8 +82,8 @@ const TECH_DEFS: TechDef[] = [
       { name: 'Foundations', upTo: 5 },
       { name: 'Hooks & lifecycle', upTo: 9 },
       { name: 'Building apps', upTo: 12 },
-      { name: 'Advanced React', upTo: 14 },
-      { name: 'Interview practice', upTo: 17 },
+      { name: 'Advanced React', upTo: 16 },
+      { name: 'Interview practice', upTo: 19 },
     ],
   },
 ]

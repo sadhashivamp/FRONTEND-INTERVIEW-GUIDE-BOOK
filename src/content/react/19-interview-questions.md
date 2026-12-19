@@ -8,6 +8,8 @@ The most asked React questions for frontend interviews, from fresher to senior l
 - Library vs framework: what is React? → A library: it handles the view layer only, and you choose routing, data and state tools. Next.js is a framework built on React.
 - Why must component names start with a capital letter? → Lowercase JSX tags are treated as HTML elements; capitalised ones are treated as components.
 - What are Fragments? → <>...</> or <React.Fragment> group children without adding an extra DOM node.
+- What happens when state changes? ⭐ → React re-runs the component (render), diffs the new output with the old (reconciliation), applies only the differences to the DOM (commit), then runs effects.
+- Does every re-render update the DOM? → No. React only changes the DOM where the new output is different; a re-render can produce no DOM changes at all.
 ---
 ### 🎯 Props, State & Rendering
 - Props vs State? ⭐ → Props are read-only inputs passed from parent to child. State is data owned and managed inside a component that can change over time and causes re-renders.
@@ -47,9 +49,15 @@ The most asked React questions for frontend interviews, from fresher to senior l
 - When doesn't React.memo help? → When the parent passes new objects, arrays or inline functions on every render, so the shallow prop comparison always fails.
 - What are Error Boundaries? → Class components (getDerivedStateFromError / componentDidCatch) that catch errors in their child tree during rendering and show a fallback UI. They don't catch errors in event handlers or async code.
 - What is a Portal? → createPortal renders children into a different DOM node (like document.body), used for modals and tooltips, while keeping React events and context.
+- Does React.memo prevent re-renders caused by context? → No. A component that reads a changed context always re-renders, memo or not.
+- Why shouldn't you define a component inside another component? → It becomes a new component type on every render, so React remounts it and its state and focus are lost.
 - What is a Higher-Order Component? → A function that takes a component and returns a new component with extra behaviour, like withAuth(Page). Custom hooks have replaced most HOCs.
 ---
 ### 🎯 Modern React
+- What is hydration? → Attaching React's event handlers and state to HTML that was rendered on the server, instead of building the page from scratch.
+- What causes a hydration mismatch? → The first client render differs from the server HTML, usually from dates, random values or browser-only APIs used during render. Move them into useEffect.
+- How would you structure a large React app? → Feature-based folders (each feature owns its components, hooks, API and state) plus a shared folder for generic UI and utilities.
+- Are VITE_ or NEXT_PUBLIC_ env variables secret? → No. They're bundled into the browser code, so secrets must stay on the server.
 - What are React Server Components? → Components that run only on the server (the default in the Next.js App Router). They can fetch data directly and send no JavaScript to the browser. Client components need "use client" to use state and effects.
 - What is concurrent rendering? → React's ability to prepare renders in the background and interrupt them, so urgent updates like typing stay responsive.
 - What is automatic batching? → Since React 18, multiple state updates are grouped into one re-render everywhere, including promises and timeouts.
