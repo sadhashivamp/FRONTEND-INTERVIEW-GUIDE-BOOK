@@ -117,6 +117,25 @@ class Temp {
 }
 ```
 ---
+### 🔹 Decorators
+> A decorator is a function written with @ above a class, method or property that adds behaviour or metadata without changing its code. Angular, NestJS and TypeORM use them heavily. TypeScript 5 supports the standard decorators; older projects use experimentalDecorators.
+```ts
+function log(original: (...args: any[]) => any, context: ClassMethodDecoratorContext) {
+  return function (this: unknown, ...args: any[]) {
+    console.log(`Calling ${String(context.name)}`);
+    return original.apply(this, args);
+  };
+}
+
+class Cart {
+  @log
+  checkout() {
+    return "paid";
+  }
+}
+new Cart().checkout(); // logs "Calling checkout"
+```
+---
 ### 🎯 Interview Questions
 - What are public, private and protected? → public: usable anywhere (default); private: only inside the class; protected: inside the class and its subclasses.
 - Difference between TypeScript private and JavaScript #private? → TS private is only checked at compile time and disappears in JS; #private is enforced at runtime too.
@@ -124,6 +143,7 @@ class Temp {
 - What does implements do? → Forces a class to match an interface's shape, or TypeScript reports an error.
 - What are parameter properties? → Constructor parameters with an access modifier (public, private, readonly) that automatically become class properties.
 - What is the difference between readonly and const? → const is for variables; readonly is for properties (on classes, interfaces and types).
+- What are decorators? → Functions applied with @ to classes, methods or properties to add behaviour or metadata, used in Angular and NestJS.
 ### ✍️ Practice Task
 - Create an abstract class Shape with Circle and Rectangle child classes.
 - Build a BankAccount class with a private balance and deposit/withdraw methods.

@@ -74,6 +74,8 @@ let s: Status = Status.Active;
 // Modern alternative (no runtime code):
 type StatusType = "ACTIVE" | "BLOCKED";
 ```
+- Numeric enums have a reverse mapping: Direction[0] gives "Up". String enums don't.
+- const enum is inlined at compile time (no object in the output), but it doesn't work with isolatedModules tools like Vite, so string unions are usually preferred.
 ---
 ### ⚖️ any vs unknown vs never ⭐
 | | any | unknown | never |

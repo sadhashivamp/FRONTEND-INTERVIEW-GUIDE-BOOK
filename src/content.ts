@@ -67,10 +67,10 @@ const TECH_DEFS: TechDef[] = [
     short: 'TS',
     folder: 'ts',
     parts: [
-      { name: 'Getting started', upTo: 3 },
-      { name: 'Typing your code', upTo: 6 },
-      { name: 'Advanced TypeScript', upTo: 9 },
-      { name: 'TypeScript in practice', upTo: 11 },
+      { name: 'Getting started', upTo: 4 },
+      { name: 'Typing your code', upTo: 7 },
+      { name: 'Advanced TypeScript', upTo: 11 },
+      { name: 'TypeScript in practice', upTo: 14 },
     ],
   },
 ]

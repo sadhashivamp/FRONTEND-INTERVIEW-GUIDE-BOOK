@@ -110,6 +110,64 @@ const Input = ({ label, ...rest }: InputProps) => (
 );
 ```
 ---
+### 🔹 useCallback & useMemo
+> Both usually infer their types. Type the callback's parameters, and TypeScript infers the rest.
+```tsx
+const handleSelect = useCallback((id: number) => {
+  setSelected(id);
+}, []); // (id: number) => void
+
+const total = useMemo(() => items.reduce((sum, i) => sum + i.price, 0), [items]); // number
+```
+---
+### 🔹 Custom Hooks Returning a Tuple
+> Return as const from a custom hook that returns an array, otherwise TypeScript infers a loose array type instead of a fixed tuple.
+```tsx
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = () => setOn((v) => !v);
+  return [on, toggle] as const; // readonly [boolean, () => void]
+}
+
+const [isOpen, toggleOpen] = useToggle();
+```
+---
+### 🔹 forwardRef
+> forwardRef takes two generics: the element type of the ref and the props type. (In React 19, ref can be passed as a normal prop.)
+```tsx
+type InputProps = React.ComponentPropsWithoutRef<"input"> & { label: string };
+
+const TextInput = React.forwardRef<HTMLInputElement, InputProps>(({ label, ...rest }, ref) => (
+  <label>
+    {label}
+    <input ref={ref} {...rest} />
+  </label>
+));
+```
+---
+### 🔹 Typed Redux Toolkit Hooks ⭐
+> Infer RootState and AppDispatch from the store, then create typed versions of useSelector and useDispatch so every component gets correct types without repeating them.
+```tsx
+// store.ts
+export const store = configureStore({ reducer: { cart: cartReducer } });
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// hooks.ts
+export const useAppSelector = useSelector.withTypes<RootState>();
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+
+// component
+const items = useAppSelector((state) => state.cart.items); // fully typed
+```
+---
+### 🔹 Style & Element Types
+```tsx
+const box: React.CSSProperties = { display: "flex", gap: 8 };
+type IconProps = { icon: React.ElementType; size?: number };
+type Child = React.ReactElement; // a single JSX element (narrower than ReactNode)
+```
+---
 ### 🔹 React.FC vs Normal Function
 > React.FC is optional. Most teams now type props directly on a normal function, which is simpler and works well with generics.
 ---
@@ -120,6 +178,9 @@ const Input = ({ label, ...rest }: InputProps) => (
 - How do you type useState with null initial value? → useState<User | null>(null)
 - How do you type useRef for a DOM element? → useRef<HTMLInputElement>(null), then use ref.current?.focus()
 - How do you create a typed context with a custom hook? → createContext<Type | undefined>(undefined) plus a hook that throws if the context is undefined.
+- How do you type useSelector and useDispatch with Redux Toolkit? → Export RootState and AppDispatch from the store and create typed hooks (useAppSelector, useAppDispatch).
+- Why return as const from a custom hook? → So the return value is a fixed tuple like [boolean, () => void] instead of a loose array.
+- Difference between ReactNode and ReactElement? → ReactNode is anything renderable (string, number, null, arrays, elements); ReactElement is only a JSX element.
 - Should you use React.FC? Why or why not? → It's optional; typing props on a normal function is simpler, avoids implicit children in older versions and works better with generics.
 ### ✍️ Practice Task
 - Convert a small React component (Counter or Todo) to TypeScript.

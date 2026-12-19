@@ -20,6 +20,10 @@ The most asked TypeScript questions in frontend interviews, with short and clear
 - What is a type assertion (as)? Is it safe? → A type assertion tells the compiler "trust me, this value is of this type" using as. It does not change or check the value at runtime, so a wrong assertion can cause runtime bugs. Prefer narrowing when possible.
 - What is the non-null assertion operator (!)? → Adding ! after a value tells TypeScript the value is not null or undefined, e.g. document.getElementById("root")!. It removes the error but gives no runtime safety.
 - What is a tuple? → An array with a fixed length and a fixed type at each position, like [string, number]; useState returns one.
+- What is structural typing? ⭐ → TypeScript compares types by shape, not by name: any object with the required properties fits, even if its type has a different name.
+- What is an excess property check? → When you pass an object literal directly, TypeScript reports properties the target type doesn't declare, to catch typos.
+- Difference between object, {} and Object? → object is any non-primitive; {} is any value except null/undefined (even strings); Object behaves like {} and should be avoided.
+- What is the type of the error in a catch block? → unknown in strict mode, so you narrow it with instanceof Error before reading message.
 ---
 ### 🎯 Generics & Utility Types
 - What are generics? ⭐ → Generics let us write reusable functions, components and types that work with many types while still keeping type safety, using a type parameter like <T>.
@@ -39,6 +43,10 @@ The most asked TypeScript questions in frontend interviews, with short and clear
 - Difference between TypeScript private and #private? → private is a compile-time check that disappears in JavaScript; #private is a real JavaScript private field enforced at runtime.
 - What is an abstract class? → A base class that can't be created with new; it can contain abstract methods that subclasses must implement and normal methods with code.
 - What is the difference between readonly and const? → const stops a variable from being re-assigned; readonly stops a property from being changed.
+- What is the difference between import and import type? → import type only brings in types and is removed completely from the JavaScript output.
+- How do you add a custom property to window? → In a .d.ts module file: declare global { interface Window { myProp: string } }
+- How would you migrate a JavaScript project to TypeScript? → Gradually: enable allowJs, convert files one by one starting with shared code, type API data and props first, add @types, then turn on strict and run tsc in CI.
+- What are decorators? → Functions applied with @ to classes, methods or properties to add behaviour or metadata, used by Angular and NestJS.
 ---
 ### 🎯 TypeScript with React
 - How do you type React props and state? ⭐ → Define a props type, e.g. type ButtonProps = { label: string; onClick: () => void }, use it on the component parameter, and pass a generic to useState when it can't be inferred: useState<User | null>(null).
@@ -46,6 +54,7 @@ The most asked TypeScript questions in frontend interviews, with short and clear
 - How do you type an input change event? → (e: React.ChangeEvent<HTMLInputElement>) => setValue(e.target.value)
 - How do you type useRef for a DOM element? → useRef<HTMLInputElement>(null), and access it with ref.current?.focus().
 - Should you use React.FC? → It's optional. Most teams type props directly on a normal function because it is simpler and works well with generic components.
+- How do you type Redux Toolkit hooks? → Export RootState = ReturnType<typeof store.getState> and AppDispatch = typeof store.dispatch, then create useAppSelector and useAppDispatch with .withTypes().
 - How do you type API responses? → Create a type for the data and use it as the return type, e.g. async function getProducts(): Promise<Product[]>, or a generic ApiResponse<T>.
 ---
 ### ✍️ Practice Task

@@ -106,6 +106,28 @@ const input = document.getElementById("email") as HTMLInputElement;
 input.value;
 ```
 ---
+### 🔹 Optional Chaining & Non-null Assertion (!)
+> ?. safely reads a property that might be null or undefined and gives undefined instead of crashing. ! tells TypeScript "this is definitely not null"; it removes the error but adds no runtime check, so use it only when you are sure.
+```ts
+type User = { profile?: { city?: string } };
+const city = user.profile?.city ?? "Unknown"; // safe
+
+const root = document.getElementById("root")!; // you promise it exists
+```
+---
+### 🔹 Assertion Functions (asserts)
+> An assertion function throws if a condition is false. Its return type asserts value is Type (or asserts condition) tells TypeScript the type is narrowed for the rest of the scope.
+```ts
+function assertIsString(value: unknown): asserts value is string {
+  if (typeof value !== "string") throw new Error("Not a string");
+}
+
+function shout(input: unknown) {
+  assertIsString(input);
+  return input.toUpperCase(); // ✅ input is string from here
+}
+```
+---
 ### 🎯 Interview Questions
 - What is the difference between union and intersection types? → A union (A | B) is A or B; an intersection (A & B) must have everything from A and B.
 - What is type narrowing? Name the ways to narrow. → Refining a wide type to a specific one inside a block, using typeof, truthiness/equality checks, in, instanceof, custom type guards and discriminated unions.
@@ -113,6 +135,8 @@ input.value;
 - What is a discriminated union? → A union of object types that share a literal field (like kind) used to tell them apart.
 - Difference between type assertion and type narrowing? → Narrowing proves the type with a runtime check; an assertion (as) just tells the compiler to trust you, with no runtime check.
 - What is type inference? → TypeScript working out a type automatically from the assigned value.
+- Difference between ?. and !? → ?. checks for null/undefined at runtime and returns undefined; ! only silences the compiler and adds no check.
+- What is an assertion function? → A function with an asserts value is Type return type that throws when the check fails, narrowing the type after the call.
 ### ✍️ Practice Task
 - Write a function that accepts string | string[] and always returns string[].
 - Write an isProduct(value: unknown): value is Product type guard.

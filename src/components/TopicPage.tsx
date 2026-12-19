@@ -58,18 +58,22 @@ function Quiz({ section }: { section: Section }) {
     return [{ ...b, code: kept }]
   })
   const explanation = section.blocks.filter((b) => b.type !== 'code')
+  const [problem, ...solution] = codeBlocks
   return (
     <>
-      {codeBlocks.map((b, i) => (
-        <CodeBlock key={i} code={b.code} lang={b.lang} />
-      ))}
-      <p className="quiz__prompt">What does it print? Decide before you check.</p>
+      {problem && <CodeBlock code={problem.code} lang={problem.lang} />}
+      <p className="quiz__prompt">
+        {outputs.length > 0 ? 'What does it print? Decide before you check.' : 'Try it yourself before you check.'}
+      </p>
       <button className="btn btn--ghost quiz__toggle" aria-expanded={shown} onClick={() => setShown(!shown)}>
         {shown ? 'Hide answer' : 'Show answer'}
       </button>
       {shown && (
         <div className="quiz__answer">
           {outputs.length > 0 && <p className="quiz__output">{outputs.join(' / ')}</p>}
+          {solution.map((b, i) => (
+            <CodeBlock key={i} code={b.code} lang={b.lang} />
+          ))}
           {explanation.map((b, i) => (
             <BlockView key={i} block={b} />
           ))}
