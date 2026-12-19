@@ -1,0 +1,187 @@
+// Parses the topic notes (exported from the Notion guide as markdown) into structured data.
+
+export type Block =
+  | { type: 'definition'; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'code'; lang: string; code: string }
+  | { type: 'list'; ordered: boolean; items: string[] }
+  | { type: 'table'; head: string[]; rows: string[][] }
+
+export type SectionKind = 'concept' | 'compare' | 'example' | 'revision' | 'questions' | 'practice'
+
+export interface QA {
+  q: string
+  a?: string
+}
+
+export interface Section {
+  id: string
+  title: string
+  kind: SectionKind
+  mustKnow: boolean
+  modern: boolean
+  blocks: Block[]
+  questions?: QA[]
+}
+
+export interface Topic {
+  slug: string
+  number: number
+  title: string
+  part: string
+  intro: string[]
+  sections: Section[]
+  searchText: string
+  minutes: number
+}
+
+const PARTS: { name: string; upTo: number }[] = [
+  { name: 'Foundations', upTo: 8 },
+  { name: 'Functions & scope', upTo: 15 },
+  { name: 'Working with data', upTo: 21 },
+  { name: 'Async JavaScript', upTo: 24 },
+]
+
+export const partNames = PARTS.map((p) => p.name)
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+function cleanTitle(raw: string) {
+  const mustKnow = raw.includes('⭐')
+  const modern = raw.includes('🆕')
+  const title = raw
+    .replace(/[🔹⭐🆕🎯✍️💡⚖️📋⚠️🧪🌍📌🔄🏁]/gu, '')
+    .replace(/\uFE0F/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return { title, mustKnow, modern }
+}
+
+function kindFor(raw: string): SectionKind {
+  if (raw.includes('🎯')) return 'questions'
+  if (raw.includes('✍')) return 'practice'
+  if (raw.includes('⚖') || raw.includes('📋')) return 'compare'
+  if (raw.includes('Quick Revision') || raw.includes('Best Practice') || raw.includes('🏁')) return 'revision'
+  if (raw.includes('🔹')) return 'concept'
+  return 'example'
+}
+
+function parseTopic(md: string, file: string): Omit<Topic, 'part'> {
+  const number = parseInt(file.match(/(\d+)-/)![1], 10)
+  const lines = md.replace(/\r/g, '').split('\n')
+  let title = ''
+  const intro: string[] = []
+  const sections: Section[] = []
+  let current: Section | null = null
+  let i = 0
+
+  const push = (b: Block) => {
+    if (!current) return
+    const last = current.blocks[current.blocks.length - 1]
+    if (b.type === 'list' && last?.type === 'list' && last.ordered === b.ordered) {
+      last.items.push(...b.items)
+    } else current.blocks.push(b)
+  }
+
+  while (i < lines.length) {
+    const line = lines[i]
+    if (line.startsWith('## ') && !title) {
+      title = cleanTitle(line.slice(3)).title
+    } else if (line.startsWith('### ')) {
+      const raw = line.slice(4)
+      const { title: t, mustKnow, modern } = cleanTitle(raw)
+      let id = slugify(t) || `section-${sections.length + 1}`
+      if (sections.some((s) => s.id === id)) id += `-${sections.length + 1}`
+      current = { id, title: t, kind: kindFor(raw), mustKnow, modern, blocks: [] }
+      sections.push(current)
+    } else if (line.startsWith('```')) {
+      const lang = line.slice(3).trim() || 'js'
+      const buf: string[] = []
+      i++
+      while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++])
+      push({ type: 'code', lang, code: buf.join('\n') })
+    } else if (line.startsWith('> ')) {
+      push({ type: 'definition', text: line.slice(2) })
+    } else if (line.startsWith('- ')) {
+      push({ type: 'list', ordered: false, items: [line.slice(2)] })
+    } else if (/^\d+\. /.test(line)) {
+      push({ type: 'list', ordered: true, items: [line.replace(/^\d+\. /, '')] })
+    } else if (line.startsWith('|')) {
+      const rows: string[][] = []
+      while (i < lines.length && lines[i].startsWith('|')) {
+        rows.push(
+          lines[i]
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map((c) => c.trim()),
+        )
+        i++
+      }
+      i--
+      push({ type: 'table', head: rows[0], rows: rows.slice(1) })
+    } else if (line.trim() && line.trim() !== '---') {
+      if (current) push({ type: 'paragraph', text: line })
+      else intro.push(line)
+    }
+    i++
+  }
+
+  for (const s of sections) {
+    if (s.kind === 'questions') {
+      const list = s.blocks.find((b) => b.type === 'list')
+      s.questions = list && list.type === 'list'
+        ? list.items.map((item) => {
+            const [q, ...rest] = item.split(' → ')
+            return { q: q.trim(), a: rest.length ? rest.join(' → ').trim() : undefined }
+          })
+        : []
+    }
+  }
+
+  const text = [title, ...intro, ...sections.flatMap((s) => [s.title, ...s.blocks.map(blockText)])].join(' ')
+  const words = text.split(/\s+/).length
+  return {
+    slug: slugify(title),
+    number,
+    title,
+    intro,
+    sections,
+    searchText: text.toLowerCase(),
+    minutes: Math.max(2, Math.round(words / 160)),
+  }
+}
+
+export function blockText(b: Block): string {
+  switch (b.type) {
+    case 'definition':
+    case 'paragraph':
+      return b.text
+    case 'code':
+      return b.code
+    case 'list':
+      return b.items.join(' ')
+    case 'table':
+      return [...b.head, ...b.rows.flat()].join(' ')
+  }
+}
+
+const files = import.meta.glob('./content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>
+
+export const topics: Topic[] = Object.entries(files)
+  .map(([path, md]) => parseTopic(md, path.split('/').pop()!))
+  .sort((a, b) => a.number - b.number)
+  .map((t) => ({ ...t, part: PARTS.find((p) => t.number <= p.upTo)!.name }))
+
+export const conceptCount = topics.reduce((n, t) => n + t.sections.filter((s) => s.kind === 'concept').length, 0)
+export const questionCount = topics.reduce(
+  (n, t) => n + t.sections.reduce((m, s) => m + (s.questions?.length ?? 0), 0),
+  0,
+)

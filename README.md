@@ -1,16 +1,47 @@
-# React + Vite
+# Frontend Interview Guide
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+JavaScript interview notes, one topic at a time. The content comes from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook: 24 topics, from how JS runs through closures, `this`, the event loop and promises.
 
-Currently, two official plugins are available:
+**Live:** https://sadhashivamp.github.io/FRONTEND-INTERVIEW-GUIDE-BOOK/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- 24 topics in study order, grouped into Foundations, Functions & scope, Working with data, and Async JavaScript
+- Highlighted definitions, syntax-highlighted code with a copy button, and comparison tables
+- Interview questions with show/hide answers, and practice tasks you can tick off
+- Mark topics as learned and track your progress (saved in your browser)
+- Search every concept (press `/` or `Ctrl+K`)
+- Light and dark mode, works on mobile
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Editing content
 
-## Expanding the Oxlint configuration
+Each topic is a markdown file in `src/content/` (`01-intro.md` … `24-promises.md`):
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```md
+## Topic title
+Intro paragraph.
+---
+### 🔹 Concept name ⭐ 🆕      ← ⭐ = "Must know", 🆕 = "ES6+"
+> Definition (shown highlighted)
+```js
+code
+```
+### ⚖️ A vs B                  ← comparison table
+| A | B |
+| ... | ... |
+### 🎯 Interview Questions
+- Question → optional answer
+### ✍️ Practice Task
+- Task
+```
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+
+Built with React, TypeScript and Vite.

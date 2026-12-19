@@ -1,0 +1,325 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { conceptCount, partNames, questionCount, topics, type Topic } from './content'
+import { useHashRoute, useProgress, useTheme } from './store'
+import { TopicPage } from './components/TopicPage'
+
+const COMING_NEXT = ['TypeScript', 'HTML', 'CSS', 'React', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
+
+function Check({ done }: { done: boolean }) {
+  return (
+    <span className={`check ${done ? 'check--done' : ''}`} aria-hidden="true">
+      {done && (
+        <svg viewBox="0 0 12 12" width="10" height="10">
+          <path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
+  )
+}
+
+function Sidebar({
+  current,
+  learned,
+  open,
+  onClose,
+  onSearch,
+}: {
+  current?: string
+  learned: string[]
+  open: boolean
+  onClose: () => void
+  onSearch: () => void
+}) {
+  const pct = Math.round((learned.length / topics.length) * 100)
+  return (
+    <>
+      <div className={`scrim ${open ? 'scrim--show' : ''}`} onClick={onClose} />
+      <nav className={`sidebar ${open ? 'sidebar--open' : ''}`} aria-label="Topics">
+        <a href="#/" className="brand" onClick={onClose}>
+          <span className="brand__mark">JS</span>
+          <span>
+            <span className="brand__name">Frontend Interview Guide</span>
+            <span className="brand__sub">JavaScript notes</span>
+          </span>
+        </a>
+
+        <div className="progress" aria-label={`${learned.length} of ${topics.length} topics learned`}>
+          <div className="progress__bar">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          <p>
+            {learned.length} of {topics.length} topics learned
+          </p>
+        </div>
+
+        <button className="search-trigger" onClick={onSearch}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <span>Search concepts</span>
+          <kbd>/</kbd>
+        </button>
+
+        <div className="toc-list">
+          {partNames.map((part) => (
+            <div key={part} className="part">
+              <p className="part__name">{part}</p>
+              <ol>
+                {topics
+                  .filter((t) => t.part === part)
+                  .map((t) => (
+                    <li key={t.slug}>
+                      <a
+                        href={`#/${t.slug}`}
+                        className={`navlink ${current === t.slug ? 'navlink--active' : ''}`}
+                        aria-current={current === t.slug ? 'page' : undefined}
+                        onClick={onClose}
+                      >
+                        <span className="navlink__num">{t.number}</span>
+                        <span className="navlink__title">{t.title}</span>
+                        <Check done={learned.includes(t.slug)} />
+                      </a>
+                    </li>
+                  ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </nav>
+    </>
+  )
+}
+
+function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | null }) {
+  const resume =
+    topics.find((t) => t.slug === lastTopic && !learned.includes(t.slug)) ??
+    topics.find((t) => !learned.includes(t.slug))
+  const started = learned.length > 0 || !!lastTopic
+  return (
+    <div className="home">
+      <header className="home__head">
+        <h1>JavaScript, one topic at a time.</h1>
+        <p className="home__lede">
+          {topics.length} topics, {conceptCount} concepts and {questionCount} interview questions from your Notion
+          guide. Read a topic, try the practice tasks, then mark it as learned.
+        </p>
+        {resume ? (
+          <a className="btn btn--primary btn--lg" href={`#/${resume.slug}`}>
+            {started ? `Continue with ${resume.title}` : `Start with ${resume.title}`}
+          </a>
+        ) : (
+          <p className="home__done">You've learned every topic. Pick any one below to revise.</p>
+        )}
+      </header>
+
+      <div className="home__parts">
+        {partNames.map((part) => {
+          const list = topics.filter((t) => t.part === part)
+          const done = list.filter((t) => learned.includes(t.slug)).length
+          return (
+            <section key={part} className="home-part">
+              <div className="home-part__head">
+                <h2>{part}</h2>
+                <span>
+                  {done}/{list.length} learned
+                </span>
+              </div>
+              <ol>
+                {list.map((t) => (
+                  <li key={t.slug}>
+                    <a href={`#/${t.slug}`} className="row">
+                      <span className="row__num">{t.number}</span>
+                      <span className="row__body">
+                        <span className="row__title">{t.title}</span>
+                        <span className="row__meta">
+                          {t.sections.filter((s) => s.kind === 'concept').length} concepts, {t.minutes} min
+                        </span>
+                      </span>
+                      <Check done={learned.includes(t.slug)} />
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        })}
+      </div>
+
+      <p className="home__next">Coming next in this guide: {COMING_NEXT.join(', ')}.</p>
+    </div>
+  )
+}
+
+interface Hit {
+  topic: Topic
+  sectionId?: string
+  title: string
+  snippet: string
+}
+
+function SearchDialog({ onClose }: { onClose: () => void }) {
+  const [q, setQ] = useState('')
+  const [active, setActive] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => input.current?.focus(), [])
+
+  const hits = useMemo<Hit[]>(() => {
+    const term = q.trim().toLowerCase()
+    if (!term) return []
+    const out: Hit[] = []
+    for (const t of topics) {
+      if (t.title.toLowerCase().includes(term)) out.push({ topic: t, title: t.title, snippet: t.intro[0] ?? '' })
+      for (const s of t.sections) {
+        const def = s.blocks.find((b) => b.type === 'definition')
+        const defText = def && def.type === 'definition' ? def.text : ''
+        if (s.title.toLowerCase().includes(term) || defText.toLowerCase().includes(term))
+          out.push({ topic: t, sectionId: s.id, title: s.title, snippet: defText })
+      }
+    }
+    return out.slice(0, 30)
+  }, [q])
+
+  const go = (h: Hit) => {
+    location.hash = `#/${h.topic.slug}${h.sectionId ? '/' + h.sectionId : ''}`
+    onClose()
+  }
+
+  return (
+    <div className="dialog-scrim" onMouseDown={onClose}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-label="Search concepts" onMouseDown={(e) => e.stopPropagation()}>
+        <input
+          ref={input}
+          className="dialog__input"
+          placeholder="Search a concept, e.g. closure, event loop, splice"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setActive(0)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onClose()
+            if (e.key === 'ArrowDown') {
+              e.preventDefault()
+              setActive((a) => Math.min(a + 1, hits.length - 1))
+            }
+            if (e.key === 'ArrowUp') {
+              e.preventDefault()
+              setActive((a) => Math.max(a - 1, 0))
+            }
+            if (e.key === 'Enter' && hits[active]) go(hits[active])
+          }}
+        />
+        <ul className="dialog__results">
+          {q.trim() && hits.length === 0 && (
+            <li className="dialog__empty">No concept matches "{q}". Try a shorter word, like "promise" or "scope".</li>
+          )}
+          {hits.map((h, i) => (
+            <li key={`${h.topic.slug}-${h.sectionId ?? 'top'}`}>
+              <button className={`hit ${i === active ? 'hit--active' : ''}`} onMouseEnter={() => setActive(i)} onClick={() => go(h)}>
+                <span className="hit__title">{h.title}</span>
+                <span className="hit__topic">{h.sectionId ? h.topic.title : 'Topic'}</span>
+                {h.snippet && <span className="hit__snippet">{h.snippet}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  const route = useHashRoute()
+  const [slug, sectionId] = route.split('/')
+  const topicIndex = topics.findIndex((t) => t.slug === slug)
+  const topic = topics[topicIndex]
+  const { learned, toggleLearned, tasks, toggleTask, lastTopic, setLastTopic } = useProgress()
+  const [theme, toggleTheme] = useTheme()
+  const [navOpen, setNavOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  useEffect(() => {
+    if (topic) setLastTopic(topic.slug)
+    document.title = topic ? `${topic.title} | Frontend Interview Guide` : 'Frontend Interview Guide'
+  }, [topic, setLastTopic])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest('input, textarea')
+      if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+
+  return (
+    <div className="app">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Sidebar
+        current={topic?.slug}
+        learned={learned}
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+        onSearch={() => {
+          setNavOpen(false)
+          setSearchOpen(true)
+        }}
+      />
+      <div className="main-col">
+        <div className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open topics">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <span className="topbar__title">{topic ? topic.title : 'Frontend Interview Guide'}</span>
+          <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="Search concepts">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <button
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? (
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path d="M13.5 9.6A5.7 5.7 0 0 1 6.4 2.5a5.7 5.7 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+        </div>
+        <main id="main">
+          {topic ? (
+            <TopicPage
+              topic={topic}
+              prev={topics[topicIndex - 1]}
+              next={topics[topicIndex + 1]}
+              sectionId={sectionId}
+              learned={learned.includes(topic.slug)}
+              onToggleLearned={() => toggleLearned(topic.slug)}
+              tasks={tasks}
+              onToggleTask={toggleTask}
+            />
+          ) : (
+            <Home learned={learned} lastTopic={lastTopic} />
+          )}
+        </main>
+      </div>
+      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
+    </div>
+  )
+}

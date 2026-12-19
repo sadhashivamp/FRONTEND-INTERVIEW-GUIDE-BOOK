@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react'
+import type { Section, Topic } from '../content'
+import { BlockView } from './Blocks'
+
+interface Props {
+  topic: Topic
+  prev?: Topic
+  next?: Topic
+  sectionId?: string
+  learned: boolean
+  onToggleLearned: () => void
+  tasks: string[]
+  onToggleTask: (id: string) => void
+}
+
+function Questions({ section }: { section: Section }) {
+  const [open, setOpen] = useState<number[]>([])
+  return (
+    <ol className="questions">
+      {section.questions!.map((qa, i) => {
+        const shown = open.includes(i)
+        return (
+          <li key={i} className="question">
+            <span className="question__q">{qa.q}</span>
+            {qa.a && (
+              <>
+                <button
+                  className="question__toggle"
+                  aria-expanded={shown}
+                  onClick={() => setOpen((o) => (shown ? o.filter((x) => x !== i) : [...o, i]))}
+                >
+                  {shown ? 'Hide answer' : 'Show answer'}
+                </button>
+                {shown && <p className="question__a">{qa.a}</p>}
+              </>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Practice({
+  section,
+  slug,
+  tasks,
+  onToggle,
+}: {
+  section: Section
+  slug: string
+  tasks: string[]
+  onToggle: (id: string) => void
+}) {
+  const items = section.blocks.flatMap((b) => (b.type === 'list' ? b.items : []))
+  return (
+    <ul className="tasks">
+      {items.map((item, i) => {
+        const id = `${slug}:${i}`
+        return (
+          <li key={id}>
+            <label className="task">
+              <input type="checkbox" checked={tasks.includes(id)} onChange={() => onToggle(id)} />
+              <span>{item}</span>
+            </label>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearned, tasks, onToggleTask }: Props) {
+  useEffect(() => {
+    if (sectionId) {
+      document.getElementById(sectionId)?.scrollIntoView({ block: 'start' })
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [topic.slug, sectionId])
+
+  const concepts = topic.sections.filter((s) => s.kind === 'concept')
+
+  return (
+    <div className="topic-layout">
+      <article className="topic">
+        <header className="topic__head">
+          <p className="topic__meta">
+            <span>Topic {topic.number} of 24</span>
+            <span>{topic.part}</span>
+            <span>{topic.minutes} min read</span>
+          </p>
+          <h1>{topic.title}</h1>
+          {topic.intro.map((p, i) => (
+            <p key={i} className="topic__intro">
+              {p}
+            </p>
+          ))}
+        </header>
+
+        {topic.sections.map((s) => (
+          <section key={s.id} id={s.id} className={`section section--${s.kind}`}>
+            <h2>
+              <a href={`#/${topic.slug}/${s.id}`} className="section__anchor">
+                {s.title}
+              </a>
+              {s.mustKnow && <span className="badge badge--must">Must know</span>}
+              {s.modern && <span className="badge">ES6+</span>}
+            </h2>
+            {s.kind === 'questions' ? (
+              <Questions section={s} />
+            ) : s.kind === 'practice' ? (
+              <Practice section={s} slug={topic.slug} tasks={tasks} onToggle={onToggleTask} />
+            ) : (
+              s.blocks.map((b, i) => <BlockView key={i} block={b} />)
+            )}
+          </section>
+        ))}
+
+        <div className={`finish ${learned ? 'finish--done' : ''}`}>
+          <div>
+            <p className="finish__title">{learned ? 'Marked as learned' : 'Finished this topic?'}</p>
+            <p className="finish__sub">
+              {learned
+                ? 'It shows as done in your list. Unmark it if you want to revise it again.'
+                : 'Mark it as learned to track your progress through the guide.'}
+            </p>
+          </div>
+          <button className={`btn ${learned ? 'btn--ghost' : 'btn--primary'}`} onClick={onToggleLearned}>
+            {learned ? 'Unmark' : 'Mark as learned'}
+          </button>
+        </div>
+
+        <nav className="pager" aria-label="Topic navigation">
+          {prev ? (
+            <a href={`#/${prev.slug}`} className="pager__link">
+              <span className="pager__dir">Previous</span>
+              <span className="pager__title">{prev.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <a href={`#/${next.slug}`} className="pager__link pager__link--next">
+              <span className="pager__dir">Next</span>
+              <span className="pager__title">{next.title}</span>
+            </a>
+          ) : (
+            <a href="#/" className="pager__link pager__link--next">
+              <span className="pager__dir">All done</span>
+              <span className="pager__title">Back to your progress</span>
+            </a>
+          )}
+        </nav>
+      </article>
+
+      <aside className="toc" aria-label="On this page">
+        <p className="toc__title">On this page</p>
+        <ul>
+          {topic.sections.map((s) => (
+            <li key={s.id} className={s.kind !== 'concept' ? 'toc__extra' : ''}>
+              <a href={`#/${topic.slug}/${s.id}`}>{s.title}</a>
+            </li>
+          ))}
+        </ul>
+        <p className="toc__count">{concepts.length} concepts</p>
+      </aside>
+    </div>
+  )
+}
