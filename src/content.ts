@@ -24,7 +24,10 @@ export interface Section {
   questions?: QA[]
 }
 
+export type TechId = 'javascript' | 'typescript'
+
 export interface Topic {
+  tech: TechId
   slug: string
   number: number
   title: string
@@ -35,16 +38,42 @@ export interface Topic {
   minutes: number
 }
 
-const PARTS: { name: string; upTo: number }[] = [
-  { name: 'Foundations', upTo: 8 },
-  { name: 'Functions & scope', upTo: 15 },
-  { name: 'Working with data', upTo: 22 },
-  { name: 'Async JavaScript', upTo: 27 },
-  { name: 'Browser & DOM', upTo: 34 },
-  { name: 'Interview practice', upTo: 39 },
-]
+interface TechDef {
+  id: TechId
+  name: string
+  short: string
+  folder: string
+  parts: { name: string; upTo: number }[]
+}
 
-export const partNames = PARTS.map((p) => p.name)
+const TECH_DEFS: TechDef[] = [
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    short: 'JS',
+    folder: 'js',
+    parts: [
+      { name: 'Foundations', upTo: 8 },
+      { name: 'Functions & scope', upTo: 15 },
+      { name: 'Working with data', upTo: 22 },
+      { name: 'Async JavaScript', upTo: 27 },
+      { name: 'Browser & DOM', upTo: 34 },
+      { name: 'Interview practice', upTo: 39 },
+    ],
+  },
+  {
+    id: 'typescript',
+    name: 'TypeScript',
+    short: 'TS',
+    folder: 'ts',
+    parts: [
+      { name: 'Getting started', upTo: 3 },
+      { name: 'Typing your code', upTo: 6 },
+      { name: 'Advanced TypeScript', upTo: 9 },
+      { name: 'TypeScript in practice', upTo: 11 },
+    ],
+  },
+]
 
 const slugify = (s: string) =>
   s
@@ -73,7 +102,7 @@ function kindFor(raw: string): SectionKind {
   return 'example'
 }
 
-function parseTopic(md: string, file: string): Omit<Topic, 'part'> {
+function parseTopic(md: string, file: string): Omit<Topic, 'part' | 'tech'> {
   const number = parseInt(file.match(/(\d+)-/)![1], 10)
   const lines = md.replace(/\r/g, '').split('\n')
   let title = ''
@@ -116,6 +145,10 @@ function parseTopic(md: string, file: string): Omit<Topic, 'part'> {
     } else if (line.startsWith('|')) {
       const rows: string[][] = []
       while (i < lines.length && lines[i].startsWith('|')) {
+        if (/^\|[\s|:-]+\|?$/.test(lines[i].trim())) {
+          i++
+          continue
+        }
         rows.push(
           lines[i]
             .replace(/^\|/, '')
@@ -173,18 +206,32 @@ export function blockText(b: Block): string {
   }
 }
 
-const files = import.meta.glob('./content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
+const files = import.meta.glob('./content/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
   string,
   string
 >
 
-export const topics: Topic[] = Object.entries(files)
-  .map(([path, md]) => parseTopic(md, path.split('/').pop()!))
-  .sort((a, b) => a.number - b.number)
-  .map((t) => ({ ...t, part: PARTS.find((p) => t.number <= p.upTo)!.name }))
+export interface Tech extends TechDef {
+  topics: Topic[]
+  partNames: string[]
+  conceptCount: number
+  questionCount: number
+}
 
-export const conceptCount = topics.reduce((n, t) => n + t.sections.filter((s) => s.kind === 'concept').length, 0)
-export const questionCount = topics.reduce(
-  (n, t) => n + t.sections.reduce((m, s) => m + (s.questions?.length ?? 0), 0),
-  0,
-)
+export const techs: Tech[] = TECH_DEFS.map((def) => {
+  const list = Object.entries(files)
+    .filter(([path]) => path.split('/').slice(-2)[0] === def.folder)
+    .map(([path, md]) => parseTopic(md, path.split('/').pop()!))
+    .sort((a, b) => a.number - b.number)
+    .map((t) => ({ ...t, tech: def.id, part: def.parts.find((p) => t.number <= p.upTo)!.name }))
+  return {
+    ...def,
+    topics: list,
+    partNames: def.parts.map((p) => p.name),
+    conceptCount: list.reduce((n, t) => n + t.sections.filter((s) => s.kind === 'concept').length, 0),
+    questionCount: list.reduce((n, t) => n + t.sections.reduce((m, s) => m + (s.questions?.length ?? 0), 0), 0),
+  }
+})
+
+export const topics: Topic[] = techs.flatMap((t) => t.topics)
+export const techById = (id: TechId) => techs.find((t) => t.id === id)!

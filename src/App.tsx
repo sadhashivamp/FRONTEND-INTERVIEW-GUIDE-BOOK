@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { conceptCount, partNames, questionCount, topics, type Topic } from './content'
-import { useHashRoute, useProgress, useTheme } from './store'
+import { techById, techs, topics, type Tech, type TechId, type Topic } from './content'
+import { useHashRoute, usePersistent, useProgress, useTheme } from './store'
 import { TopicPage } from './components/TopicPage'
 
 function topicSize(t: Topic) {
@@ -11,7 +11,7 @@ function topicSize(t: Topic) {
   return `${quiz || qa} questions`
 }
 
-const COMING_NEXT = ['TypeScript', 'HTML', 'CSS', 'React', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
+const COMING_NEXT = ['HTML', 'CSS', 'React', 'Redux Toolkit', 'Next.js', 'Git', 'Unit testing', 'DSA']
 
 function Check({ done }: { done: boolean }) {
   return (
@@ -26,37 +26,55 @@ function Check({ done }: { done: boolean }) {
 }
 
 function Sidebar({
+  tech,
   current,
   learned,
   open,
   onClose,
   onSearch,
 }: {
+  tech: Tech
   current?: string
   learned: string[]
   open: boolean
   onClose: () => void
   onSearch: () => void
 }) {
-  const pct = Math.round((learned.length / topics.length) * 100)
+  const done = tech.topics.filter((t) => learned.includes(t.slug)).length
+  const pct = Math.round((done / tech.topics.length) * 100)
   return (
     <>
       <div className={`scrim ${open ? 'scrim--show' : ''}`} onClick={onClose} />
       <nav className={`sidebar ${open ? 'sidebar--open' : ''}`} aria-label="Topics">
-        <a href="#/" className="brand" onClick={onClose}>
-          <span className="brand__mark">JS</span>
+        <a href={`#/${tech.id}`} className="brand" onClick={onClose}>
+          <span className="brand__mark">{tech.short}</span>
           <span>
             <span className="brand__name">Frontend Interview Guide</span>
-            <span className="brand__sub">JavaScript notes</span>
+            <span className="brand__sub">{tech.name} notes</span>
           </span>
         </a>
 
-        <div className="progress" aria-label={`${learned.length} of ${topics.length} topics learned`}>
+        <div className="tech-switch" role="tablist" aria-label="Choose a technology">
+          {techs.map((t) => (
+            <a
+              key={t.id}
+              href={`#/${t.id}`}
+              role="tab"
+              aria-selected={t.id === tech.id}
+              className={`tech-switch__tab ${t.id === tech.id ? 'tech-switch__tab--active' : ''}`}
+              onClick={onClose}
+            >
+              {t.name}
+            </a>
+          ))}
+        </div>
+
+        <div className="progress" aria-label={`${done} of ${tech.topics.length} ${tech.name} topics learned`}>
           <div className="progress__bar">
             <span style={{ width: `${pct}%` }} />
           </div>
           <p>
-            {learned.length} of {topics.length} topics learned
+            {done} of {tech.topics.length} topics learned
           </p>
         </div>
 
@@ -70,11 +88,11 @@ function Sidebar({
         </button>
 
         <div className="toc-list">
-          {partNames.map((part) => (
+          {tech.partNames.map((part) => (
             <div key={part} className="part">
               <p className="part__name">{part}</p>
               <ol>
-                {topics
+                {tech.topics
                   .filter((t) => t.part === part)
                   .map((t) => (
                     <li key={t.slug}>
@@ -99,19 +117,21 @@ function Sidebar({
   )
 }
 
-function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | null }) {
+function Home({ tech, learned, lastTopic }: { tech: Tech; learned: string[]; lastTopic: string | null }) {
+  const list = tech.topics
   const resume =
-    topics.find((t) => t.slug === lastTopic && !learned.includes(t.slug)) ??
-    topics.find((t) => !learned.includes(t.slug))
-  const started = learned.length > 0 || !!lastTopic
-  const topQuestions = topics.find((t) => t.slug === 'top-javascript-interview-questions')
+    list.find((t) => t.slug === lastTopic && !learned.includes(t.slug)) ??
+    list.find((t) => !learned.includes(t.slug))
+  const started = list.some((t) => learned.includes(t.slug) || t.slug === lastTopic)
+  const topQuestions = [...list].reverse().find((t) => /interview questions/i.test(t.title))
+  const others = techs.filter((t) => t.id !== tech.id)
   return (
     <div className="home">
       <header className="home__head">
-        <h1>JavaScript, one topic at a time.</h1>
+        <h1>{tech.name}, one topic at a time.</h1>
         <p className="home__lede">
-          {topics.length} topics, {conceptCount} concepts and {questionCount} interview questions for frontend
-          interviews. Read a topic, try the practice tasks, then mark it as learned.
+          {list.length} topics, {tech.conceptCount} concepts and {tech.questionCount} interview questions for
+          frontend interviews. Read a topic, try the practice tasks, then mark it as learned.
         </p>
         <div className="home__actions">
           {resume ? (
@@ -130,19 +150,19 @@ function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | n
       </header>
 
       <div className="home__parts">
-        {partNames.map((part) => {
-          const list = topics.filter((t) => t.part === part)
-          const done = list.filter((t) => learned.includes(t.slug)).length
+        {tech.partNames.map((part) => {
+          const partTopics = list.filter((t) => t.part === part)
+          const done = partTopics.filter((t) => learned.includes(t.slug)).length
           return (
             <section key={part} className="home-part">
               <div className="home-part__head">
                 <h2>{part}</h2>
                 <span>
-                  {done}/{list.length} learned
+                  {done}/{partTopics.length} learned
                 </span>
               </div>
               <ol>
-                {list.map((t) => (
+                {partTopics.map((t) => (
                   <li key={t.slug}>
                     <a href={`#/${t.slug}`} className="row">
                       <span className="row__num">{t.number}</span>
@@ -162,7 +182,16 @@ function Home({ learned, lastTopic }: { learned: string[]; lastTopic: string | n
         })}
       </div>
 
-      <p className="home__next">Coming next in this guide: {COMING_NEXT.join(', ')}.</p>
+      <p className="home__next">
+        Also in this guide:{' '}
+        {others.map((t, i) => (
+          <span key={t.id}>
+            <a href={`#/${t.id}`}>{t.name}</a>
+            {i < others.length - 1 ? ', ' : ''}
+          </span>
+        ))}
+        . Coming next: {COMING_NEXT.join(', ')}.
+      </p>
     </div>
   )
 }
@@ -207,7 +236,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         <input
           ref={input}
           className="dialog__input"
-          placeholder="Search a concept, e.g. closure, event loop, splice"
+          placeholder="Search a concept, e.g. closure, generics, event loop"
           value={q}
           onChange={(e) => {
             setQ(e.target.value)
@@ -234,7 +263,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             <li key={`${h.topic.slug}-${h.sectionId ?? 'top'}`}>
               <button className={`hit ${i === active ? 'hit--active' : ''}`} onMouseEnter={() => setActive(i)} onClick={() => go(h)}>
                 <span className="hit__title">{h.title}</span>
-                <span className="hit__topic">{h.sectionId ? h.topic.title : 'Topic'}</span>
+                <span className="hit__topic">
+                  {techById(h.topic.tech).name}
+                  {h.sectionId ? ` › ${h.topic.title}` : ''}
+                </span>
                 {h.snippet && <span className="hit__snippet">{h.snippet}</span>}
               </button>
             </li>
@@ -248,9 +280,17 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 export default function App() {
   const route = useHashRoute()
   const [slug, sectionId] = route.split('/')
-  const topicIndex = topics.findIndex((t) => t.slug === slug)
-  const topic = topics[topicIndex]
+  const topic = topics.find((t) => t.slug === slug)
+  const routeTech = techs.find((t) => t.id === slug)?.id
+  const [savedTech, setSavedTech] = usePersistent<TechId>('fig-tech', 'javascript')
+  const techId: TechId = topic?.tech ?? routeTech ?? (techs.some((t) => t.id === savedTech) ? savedTech : 'javascript')
+  const tech = techById(techId)
+  const topicIndex = topic ? tech.topics.indexOf(topic) : -1
   const { learned, toggleLearned, tasks, toggleTask, lastTopic, setLastTopic } = useProgress()
+
+  useEffect(() => {
+    setSavedTech(techId)
+  }, [techId, setSavedTech])
   const [theme, toggleTheme] = useTheme()
   const [navOpen, setNavOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -278,6 +318,7 @@ export default function App() {
         Skip to content
       </a>
       <Sidebar
+        tech={tech}
         current={topic?.slug}
         learned={learned}
         open={navOpen}
@@ -322,8 +363,9 @@ export default function App() {
           {topic ? (
             <TopicPage
               topic={topic}
-              prev={topics[topicIndex - 1]}
-              next={topics[topicIndex + 1]}
+              total={tech.topics.length}
+              prev={tech.topics[topicIndex - 1]}
+              next={tech.topics[topicIndex + 1]}
               sectionId={sectionId}
               learned={learned.includes(topic.slug)}
               onToggleLearned={() => toggleLearned(topic.slug)}
@@ -331,7 +373,7 @@ export default function App() {
               onToggleTask={toggleTask}
             />
           ) : (
-            <Home learned={learned} lastTopic={lastTopic} />
+            <Home tech={tech} learned={learned} lastTopic={lastTopic} />
           )}
         </main>
       </div>

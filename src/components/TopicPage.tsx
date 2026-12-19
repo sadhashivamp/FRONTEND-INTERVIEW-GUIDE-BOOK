@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { topics, type Section, type Topic } from '../content'
+import type { Section, Topic } from '../content'
 import { BlockView, CodeBlock } from './Blocks'
 
 interface Props {
   topic: Topic
+  total: number
   prev?: Topic
   next?: Topic
   sectionId?: string
@@ -107,7 +108,7 @@ function Practice({
   )
 }
 
-export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearned, tasks, onToggleTask }: Props) {
+export function TopicPage({ topic, total, prev, next, sectionId, learned, onToggleLearned, tasks, onToggleTask }: Props) {
   useEffect(() => {
     if (sectionId) {
       document.getElementById(sectionId)?.scrollIntoView({ block: 'start' })
@@ -123,7 +124,7 @@ export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearn
       <article className="topic">
         <header className="topic__head">
           <p className="topic__meta">
-            <span>Topic {topic.number} of {topics.length}</span>
+            <span>Topic {topic.number} of {total}</span>
             <span>{topic.part}</span>
             <span>{topic.minutes} min read</span>
           </p>
@@ -185,7 +186,7 @@ export function TopicPage({ topic, prev, next, sectionId, learned, onToggleLearn
               <span className="pager__title">{next.title}</span>
             </a>
           ) : (
-            <a href="#/" className="pager__link pager__link--next">
+            <a href={`#/${topic.tech}`} className="pager__link pager__link--next">
               <span className="pager__dir">All done</span>
               <span className="pager__title">Back to your progress</span>
             </a>
