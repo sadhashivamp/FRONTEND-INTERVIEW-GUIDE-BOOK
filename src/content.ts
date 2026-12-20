@@ -203,13 +203,15 @@ const TECH_DEFS: TechDef[] = [
   },
   {
     id: 'senior',
-    name: 'Senior Scenarios',
+    name: 'Scenario Questions',
     short: 'SQ',
-    label: 'Senior',
+    label: 'Scenario',
     badge: { bg: '#F2F4F7', fg: '#1D2939' },
     folder: 'senior',
     parts: [
-      { name: 'Scenario questions', upTo: 4 },
+      { name: 'Core & senior scenarios', upTo: 4 },
+      { name: 'Everyday dev scenarios', upTo: 7 },
+      { name: 'System design & behavioral', upTo: 9 },
     ],
   },
 ]
