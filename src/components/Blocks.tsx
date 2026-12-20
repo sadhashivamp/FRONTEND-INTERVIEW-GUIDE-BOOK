@@ -5,6 +5,15 @@ import type { Block } from '../content'
 export function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const [copied, setCopied] = useState(false)
   const isText = lang === 'text'
+  const runnable = lang === 'js' || lang === 'javascript'
+  const openInEditor = () => {
+    try {
+      localStorage.setItem('fig-playground-handoff', code)
+    } catch {
+      /* storage blocked */
+    }
+    location.hash = '#/playground'
+  }
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code)
@@ -24,6 +33,13 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
       <pre>
         {isText ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} />}
       </pre>
+      {runnable && (
+        <div className="code__foot">
+          <button className="code__try" onClick={openInEditor}>
+            ▶ Try it in the editor
+          </button>
+        </div>
+      )}
     </div>
   )
 }
