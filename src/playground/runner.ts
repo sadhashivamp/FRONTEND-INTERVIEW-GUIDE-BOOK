@@ -4,7 +4,8 @@
 export type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'result' | 'system'
 export type LogLine = { level: LogLevel; text: string }
 
-const WORKER_SOURCE = String.raw`
+// format() and tableText() are shared by the JS worker and the React preview
+export const FORMAT_SOURCE = String.raw`
 const MAX_ITEMS = 100;
 
 function format(value, depth, seen, top) {
@@ -56,11 +57,6 @@ function format(value, depth, seen, top) {
   return out;
 }
 
-function send(level, args) {
-  const text = args.map((a) => format(a, 0, new Set(), true)).join(' ');
-  postMessage({ type: 'log', level, text });
-}
-
 function tableText(data) {
   if (data === null || typeof data !== 'object') return format(data, 0, new Set(), true);
   const rows = Object.keys(data);
@@ -77,6 +73,14 @@ function tableText(data) {
   const widths = head.map((h, i) => Math.max(h.length, ...body.map((b) => b[i].length)));
   const line = (cells) => cells.map((c, i) => c.padEnd(widths[i])).join(' | ');
   return [line(head), widths.map((w) => '-'.repeat(w)).join('-+-')].concat(body.map(line)).join('\n');
+}
+
+`
+
+const WORKER_SOURCE = FORMAT_SOURCE + String.raw`
+function send(level, args) {
+  const text = args.map((a) => format(a, 0, new Set(), true)).join(' ');
+  postMessage({ type: 'log', level, text });
 }
 
 const counts = {};

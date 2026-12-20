@@ -4,6 +4,7 @@ import { lazy, Suspense } from 'react'
 import { useHashRoute, usePersistent, useProgress, useTheme } from './store'
 
 const Playground = lazy(() => import('./playground/Playground'))
+const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
 import { TopicPage } from './components/TopicPage'
 
 function topicSize(t: Topic) {
@@ -44,7 +45,7 @@ function Sidebar({
   tech: Tech
   current?: string
   learned: string[]
-  playground: boolean
+  playground: 'js' | 'react' | null
   open: boolean
   onClose: () => void
   onSearch: () => void
@@ -61,8 +62,8 @@ function Sidebar({
           </a>
           <a
             href="#/playground"
-            className={`rail__item rail__item--editor ${playground ? 'rail__item--active' : ''}`}
-            aria-current={playground ? 'page' : undefined}
+            className={`rail__item rail__item--editor ${playground === 'js' ? 'rail__item--active' : ''}`}
+            aria-current={playground === 'js' ? 'page' : undefined}
             aria-label="JavaScript editor"
             title="JavaScript editor: write and run code"
             onClick={onClose}
@@ -71,15 +72,30 @@ function Sidebar({
               {'{ }'}
             </span>
             <span className="rail__label" aria-hidden="true">
-              Editor
+              JS Editor
+            </span>
+          </a>
+          <a
+            href="#/react-editor"
+            className={`rail__item rail__item--editor ${playground === 'react' ? 'rail__item--active' : ''}`}
+            aria-current={playground === 'react' ? 'page' : undefined}
+            aria-label="React editor"
+            title="React editor: build components with a live preview"
+            onClick={onClose}
+          >
+            <span className="rail__badge rail__badge--editor rail__badge--react" aria-hidden="true">
+              {'</>'}
+            </span>
+            <span className="rail__label" aria-hidden="true">
+              React Editor
             </span>
           </a>
           {techs.map((t) => (
             <a
               key={t.id}
               href={`#/${t.id}`}
-              className={`rail__item ${t.id === tech.id && !playground ? 'rail__item--active' : ''}`}
-              aria-current={t.id === tech.id && !playground ? 'true' : undefined}
+              className={`rail__item ${t.id === tech.id && playground === null ? 'rail__item--active' : ''}`}
+              aria-current={t.id === tech.id && playground === null ? 'true' : undefined}
               aria-label={t.name}
               title={t.name}
               onClick={onClose}
@@ -316,7 +332,9 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 export default function App() {
   const route = useHashRoute()
   const [slug, sectionId] = route.split('/')
-  const isPlayground = slug === 'playground'
+  const playgroundKind = slug === 'playground' ? 'js' : slug === 'react-editor' ? 'react' : null
+  const isPlayground = playgroundKind !== null
+  const editorName = playgroundKind === 'react' ? 'React Editor' : 'JavaScript Editor'
   const topic = topics.find((t) => t.slug === slug)
   const routeTech = techs.find((t) => t.id === slug)?.id
   const [savedTech, setSavedTech] = usePersistent<TechId>('fig-tech', 'javascript')
@@ -335,11 +353,11 @@ export default function App() {
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
     document.title = isPlayground
-      ? 'JavaScript Editor | Frontend Interview Guide'
+      ? `${editorName} | Frontend Interview Guide`
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground])
+  }, [topic, setLastTopic, isPlayground, editorName])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -362,7 +380,7 @@ export default function App() {
         tech={tech}
         current={topic?.slug}
         learned={learned}
-        playground={isPlayground}
+        playground={playgroundKind}
         open={navOpen}
         onClose={() => setNavOpen(false)}
         onSearch={() => {
@@ -380,7 +398,7 @@ export default function App() {
           <nav className="crumbs" aria-label="Breadcrumb">
             {isPlayground ? (
               <span className="crumbs__current" aria-current="page">
-                JavaScript Editor
+                {editorName}
               </span>
             ) : (
               <a href={`#/${tech.id}`} className="crumbs__tech">
@@ -428,7 +446,7 @@ export default function App() {
         <main id="main" className={isPlayground ? 'main--wide' : undefined}>
           {isPlayground ? (
             <Suspense fallback={<p className="para">Loading editor…</p>}>
-              <Playground />
+              {playgroundKind === 'react' ? <ReactPlayground /> : <Playground />}
             </Suspense>
           ) : topic ? (
             <TopicPage

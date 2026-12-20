@@ -1293,3 +1293,111 @@ tbody tr:last-child > * {
     animation: none !important;
   }
 }
+
+/* ---------- React editor ---------- */
+.rail__badge--react {
+  background: #0f2a3a;
+  color: #61dafb;
+  border-color: #61dafb;
+}
+.playground__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.rplay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  height: min(76vh, 720px);
+}
+.rplay__code {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.rplay__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--rule);
+}
+.rplay__tab {
+  font: inherit;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  padding: 9px 16px;
+  border: none;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.rplay__tab--active {
+  background: var(--code-bg);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+.rplay__editor {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+}
+.rplay__side {
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 14px;
+  min-height: 0;
+}
+.rplay__preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  color: #141414;
+}
+.rplay__preview .playground__console-head {
+  background: var(--surface);
+  color: var(--ink);
+}
+.rplay__frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  background: #fff;
+}
+.rplay__compile {
+  margin: 0;
+  padding: 10px 14px;
+  background: #fef3f2;
+  color: #b42318;
+  border-bottom: 1px solid #fecdca;
+  font: 13px/1.5 'JetBrains Mono', ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .rplay {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .rplay__code {
+    height: 55vh;
+    min-height: 300px;
+  }
+  .rplay__side {
+    grid-template-rows: minmax(320px, 50vh) minmax(180px, 32vh);
+  }
+}
+.rail__item--editor .rail__label {
+  text-align: center;
+  line-height: 1.15;
+}

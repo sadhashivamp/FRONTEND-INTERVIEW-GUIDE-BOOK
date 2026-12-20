@@ -9,6 +9,9 @@ Interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-
 - 39 topics in study order, grouped into Foundations, Functions & scope, Working with data, Async JavaScript, Browser & DOM, and Interview practice
 - Highlighted definitions, syntax-highlighted code with a copy button, and comparison tables
 - Interview questions with show/hide answers, and practice tasks you can tick off
+- **JavaScript Editor:** run JavaScript in the browser with console output (runs in a Web Worker, stops endless code after 6 seconds)
+- **React Editor:** write React components with `App.jsx` and `styles.css` tabs and see a live preview and console (JSX compiled in the browser with Sucrase; React 18 bundled, so it works offline; endless loops stop after 2 seconds)
+- "Try it" buttons on JavaScript and React code examples open them in the matching editor
 - Mark topics as learned and track your progress (saved in your browser)
 - Search every concept (press `/` or `Ctrl+K`)
 - Light and dark mode, works on mobile

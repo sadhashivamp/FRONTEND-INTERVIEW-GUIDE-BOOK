@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { highlightCode } from '../highlight'
 import type { Block } from '../content'
+import { canRunInReactEditor } from '../playground/reactCheck'
 
 export function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const [copied, setCopied] = useState(false)
   const isText = lang === 'text'
   const runnable = lang === 'js' || lang === 'javascript'
+  const reactRunnable = (lang === 'jsx' || lang === 'tsx') && canRunInReactEditor(code)
   const openInEditor = () => {
     try {
-      localStorage.setItem('fig-playground-handoff', code)
+      localStorage.setItem(reactRunnable ? 'fig-react-handoff' : 'fig-playground-handoff', code)
     } catch {
       /* storage blocked */
     }
-    location.hash = '#/playground'
+    location.hash = reactRunnable ? '#/react-editor' : '#/playground'
   }
   const copy = async () => {
     try {
@@ -33,10 +35,10 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
       <pre>
         {isText ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} />}
       </pre>
-      {runnable && (
+      {(runnable || reactRunnable) && (
         <div className="code__foot">
           <button className="code__try" onClick={openInEditor}>
-            ▶ Try it in the editor
+            {reactRunnable ? '▶ Try it in the React editor' : '▶ Try it in the editor'}
           </button>
         </div>
       )}
