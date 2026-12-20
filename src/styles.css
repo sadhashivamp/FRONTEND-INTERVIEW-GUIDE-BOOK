@@ -1,16 +1,18 @@
 :root {
-  --paper: #fafaf7;
-  --surface: #ffffff;
-  --ink: #1d2939;
-  --muted: #5d6b7e;
-  --rule: #e4e7ec;
-  --rule-strong: #cfd4dc;
-  --hl: rgba(255, 225, 77, 0.62);
-  --hl-solid: #ffe14d;
-  --done: #2e8b57;
-  --code-bg: #f2f4f7;
+  /* yellow notebook (legal pad) palette */
+  --paper: #fdf3c4;
+  --surface: #fffae3;
+  --ink: #1f2a44;
+  --muted: #5f5434;
+  --rule: #eadb94;
+  --rule-strong: #d9c573;
+  --hl: rgba(255, 128, 150, 0.34);
+  --hl-solid: #ffb3c1;
+  --done: #23794a;
+  --code-bg: #fffbe9;
   --focus: #2f5fd0;
-  --sidebar: #f3f4f1;
+  --sidebar: #f8e9a6;
+  --margin-line: rgba(208, 64, 64, 0.45);
 
   --sh-keyword: #8a3ffc;
   --sh-string: #0f7b3f;
@@ -20,7 +22,7 @@
   --sh-property: #1f5fbf;
   --sh-entity: #b42318;
   --sh-jsxliterals: #1d2939;
-  --sh-comment: #7c8796;
+  --sh-comment: #8a7c52;
 
   --font: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -403,7 +405,23 @@ kbd {
 }
 
 main {
+  position: relative;
   padding: 40px 40px 80px;
+}
+/* red margin line, like a legal pad */
+main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  width: 1px;
+  background: var(--margin-line);
+  box-shadow: 4px 0 0 var(--margin-line);
+  pointer-events: none;
+}
+[data-theme='dark'] main::before {
+  display: none;
 }
 
 /* ---------- topic ---------- */
@@ -1065,6 +1083,10 @@ tbody tr:last-child > * {
   }
   main {
     padding: 28px 20px 64px;
+  }
+  main::before {
+    left: 8px;
+    box-shadow: none;
   }
   .home__parts {
     grid-template-columns: 1fr;
