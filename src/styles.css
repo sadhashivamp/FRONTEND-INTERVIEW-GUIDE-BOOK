@@ -108,6 +108,18 @@ button {
 .main-col {
   flex: 1;
   min-width: 0;
+  overflow-x: clip; /* nothing inside may widen the page on phones */
+}
+
+/* long tokens like getAttribute/setAttribute/removeAttribute must wrap */
+.topic p,
+.topic li,
+.topic h2,
+.topic h3,
+.home p,
+.home li,
+.home h1 {
+  overflow-wrap: anywhere;
 }
 
 .navwrap {
@@ -1062,6 +1074,17 @@ tbody tr:last-child > * {
 @media (max-width: 560px) {
   body {
     font-size: 16px;
+  }
+  .home__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+  .btn--lg {
+    padding: 12px 18px;
   }
   .topbar {
     padding: 0 10px;
