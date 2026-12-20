@@ -1,20 +1,26 @@
 import { useState } from 'react'
 import { highlightCode } from '../highlight'
 import type { Block } from '../content'
-import { canRunInReactEditor } from '../playground/reactCheck'
+import { canRunInReactEditor, htmlShowsSomething } from '../playground/reactCheck'
 
 export function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const [copied, setCopied] = useState(false)
   const isText = lang === 'text'
   const runnable = lang === 'js' || lang === 'javascript'
   const reactRunnable = (lang === 'jsx' || lang === 'tsx') && canRunInReactEditor(code)
+  const htmlRunnable = lang === 'html' && htmlShowsSomething(code)
+  const target = reactRunnable
+    ? { key: 'fig-react-handoff', hash: '#/react-editor', label: '▶ Try it in the React editor' }
+    : htmlRunnable
+      ? { key: 'fig-html-handoff', hash: '#/html-editor', label: '▶ Try it in the HTML editor' }
+      : { key: 'fig-playground-handoff', hash: '#/playground', label: '▶ Try it in the editor' }
   const openInEditor = () => {
     try {
-      localStorage.setItem(reactRunnable ? 'fig-react-handoff' : 'fig-playground-handoff', code)
+      localStorage.setItem(target.key, code)
     } catch {
       /* storage blocked */
     }
-    location.hash = reactRunnable ? '#/react-editor' : '#/playground'
+    location.hash = target.hash
   }
   const copy = async () => {
     try {
@@ -35,10 +41,10 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
       <pre>
         {isText ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} />}
       </pre>
-      {(runnable || reactRunnable) && (
+      {(runnable || reactRunnable || htmlRunnable) && (
         <div className="code__foot">
           <button className="code__try" onClick={openInEditor}>
-            {reactRunnable ? '▶ Try it in the React editor' : '▶ Try it in the editor'}
+            {target.label}
           </button>
         </div>
       )}

@@ -5,6 +5,7 @@ import { useHashRoute, usePersistent, useProgress, useTheme } from './store'
 
 const Playground = lazy(() => import('./playground/Playground'))
 const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
+const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { TopicPage } from './components/TopicPage'
 
 function topicSize(t: Topic) {
@@ -45,7 +46,7 @@ function Sidebar({
   tech: Tech
   current?: string
   learned: string[]
-  playground: 'js' | 'react' | null
+  playground: 'js' | 'react' | 'html' | null
   open: boolean
   onClose: () => void
   onSearch: () => void
@@ -76,6 +77,21 @@ function Sidebar({
             </span>
           </a>
           <a
+            href="#/html-editor"
+            className={`rail__item rail__item--editor ${playground === 'html' ? 'rail__item--active' : ''}`}
+            aria-current={playground === 'html' ? 'page' : undefined}
+            aria-label="HTML editor"
+            title="HTML editor: HTML, CSS and JavaScript with a live preview"
+            onClick={onClose}
+          >
+            <span className="rail__badge rail__badge--editor rail__badge--html" aria-hidden="true">
+              {'</>'}
+            </span>
+            <span className="rail__label" aria-hidden="true">
+              HTML Editor
+            </span>
+          </a>
+          <a
             href="#/react-editor"
             className={`rail__item rail__item--editor ${playground === 'react' ? 'rail__item--active' : ''}`}
             aria-current={playground === 'react' ? 'page' : undefined}
@@ -84,7 +100,7 @@ function Sidebar({
             onClick={onClose}
           >
             <span className="rail__badge rail__badge--editor rail__badge--react" aria-hidden="true">
-              {'</>'}
+              {'⚛'}
             </span>
             <span className="rail__label" aria-hidden="true">
               React Editor
@@ -332,9 +348,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 export default function App() {
   const route = useHashRoute()
   const [slug, sectionId] = route.split('/')
-  const playgroundKind = slug === 'playground' ? 'js' : slug === 'react-editor' ? 'react' : null
+  const playgroundKind = slug === 'playground' ? 'js' : slug === 'react-editor' ? 'react' : slug === 'html-editor' ? 'html' : null
   const isPlayground = playgroundKind !== null
-  const editorName = playgroundKind === 'react' ? 'React Editor' : 'JavaScript Editor'
+  const editorName =
+    playgroundKind === 'react' ? 'React Editor' : playgroundKind === 'html' ? 'HTML Editor' : 'JavaScript Editor'
   const topic = topics.find((t) => t.slug === slug)
   const routeTech = techs.find((t) => t.id === slug)?.id
   const [savedTech, setSavedTech] = usePersistent<TechId>('fig-tech', 'javascript')
@@ -446,7 +463,13 @@ export default function App() {
         <main id="main" className={isPlayground ? 'main--wide' : undefined}>
           {isPlayground ? (
             <Suspense fallback={<p className="para">Loading editor…</p>}>
-              {playgroundKind === 'react' ? <ReactPlayground /> : <Playground />}
+              {playgroundKind === 'react' ? (
+                <ReactPlayground />
+              ) : playgroundKind === 'html' ? (
+                <HtmlPlayground />
+              ) : (
+                <Playground />
+              )}
             </Suspense>
           ) : topic ? (
             <TopicPage

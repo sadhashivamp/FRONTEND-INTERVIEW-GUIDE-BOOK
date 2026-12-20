@@ -1401,3 +1401,11 @@ tbody tr:last-child > * {
   text-align: center;
   line-height: 1.15;
 }
+.rail__badge--html {
+  background: #3a1a0f;
+  color: #ff9a6b;
+  border-color: #ff9a6b;
+}
+.rail__badge--react {
+  font-size: 17px;
+}

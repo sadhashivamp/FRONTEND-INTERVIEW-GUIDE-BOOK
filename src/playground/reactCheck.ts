@@ -95,3 +95,13 @@ export function prepareSnippet(code: string): string {
   }
   return out
 }
+
+// Topic snippets: only offer "Try it" when the HTML shows something on the page.
+export function htmlShowsSomething(code: string): boolean {
+  const stripped = code
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<head[\s\S]*?<\/head>/gi, '')
+    .replace(/<(script|style|title|noscript|template)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(meta|link|base|!doctype|\/?html|\/?head|\/?body)[^>]*>/gi, '')
+  return /<[a-z][\w-]*[\s>/]/i.test(stripped)
+}
