@@ -505,29 +505,21 @@ h1 {
   color: var(--paper);
 }
 
-/* the one bold move: definitions are highlighter-marked */
+/* definitions: boxed note with a green margin bar (same look as answers) */
 .definition {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border-left: 4px solid var(--done);
+  background: color-mix(in srgb, var(--done) 9%, transparent);
+  border-radius: 0 10px 10px 0;
   font-size: 18px;
-  line-height: 1.75;
+  line-height: 1.7;
   max-width: 66ch;
 }
 .definition mark {
   color: inherit;
-  background: linear-gradient(
-    100deg,
-    transparent 0.3em,
-    var(--hl) 0.45em,
-    var(--hl) calc(100% - 0.4em),
-    transparent calc(100% - 0.25em)
-  );
-  background-size: 100% 72%;
-  background-position: 0 70%;
-  background-repeat: no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  padding: 0 0.35em;
-  margin: 0 -0.35em;
+  background: none;
+  padding: 0;
 }
 
 .para {
