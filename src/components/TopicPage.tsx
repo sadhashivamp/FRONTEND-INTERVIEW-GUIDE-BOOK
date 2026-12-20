@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Section, Topic } from '../content'
 import { BlockView, CodeBlock } from './Blocks'
+import { play, sectionChunks, stop, supported, topicChunks, useSpeech } from '../speech'
+import { SpeakButton, SpeechPlayer } from './SpeechPlayer'
 
 interface Props {
   topic: Topic
@@ -21,7 +23,7 @@ function Questions({ section }: { section: Section }) {
       {section.questions!.map((qa, i) => {
         const shown = open.includes(i)
         return (
-          <li key={i} className="question">
+          <li key={i} className="question" data-chunk={`${section.id}:q${i}`}>
             <span className="question__q">{qa.q}</span>
             {qa.a && (
               <>
@@ -61,7 +63,11 @@ function Quiz({ section }: { section: Section }) {
   const [problem, ...solution] = codeBlocks
   return (
     <>
-      {problem && <CodeBlock code={problem.code} lang={problem.lang} />}
+      {problem && (
+        <div className="chunk" data-chunk={`${section.id}:quiz`}>
+          <CodeBlock code={problem.code} lang={problem.lang} />
+        </div>
+      )}
       <p className="quiz__prompt">
         {outputs.length > 0 ? 'What does it print? Decide before you check.' : 'Try it yourself before you check.'}
       </p>
@@ -75,7 +81,9 @@ function Quiz({ section }: { section: Section }) {
             <CodeBlock key={i} code={b.code} lang={b.lang} />
           ))}
           {explanation.map((b, i) => (
-            <BlockView key={i} block={b} />
+            <div key={i} className="chunk" data-chunk={`${section.id}:x${i}`}>
+              <BlockView block={b} />
+            </div>
           ))}
         </div>
       )}
@@ -100,7 +108,7 @@ function Practice({
       {items.map((item, i) => {
         const id = `${slug}:${i}`
         return (
-          <li key={id}>
+          <li key={id} data-chunk={`${section.id}:t${i}`}>
             <label className="task">
               <input type="checkbox" checked={tasks.includes(id)} onChange={() => onToggle(id)} />
               <span>{item}</span>
@@ -122,6 +130,26 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
   }, [topic.slug, sectionId])
 
   const concepts = topic.sections.filter((s) => s.kind === 'concept')
+  const speech = useSpeech()
+  const allChunks = useMemo(() => topicChunks(topic), [topic])
+
+  // stop reading when leaving the topic
+  useEffect(() => () => stop(), [topic.slug])
+
+  // highlight the part being read, and follow it down the page when reading the whole topic
+  useEffect(() => {
+    document.querySelectorAll('.is-speaking').forEach((el) => el.classList.remove('is-speaking'))
+    if (!speech.key || speech.status === 'idle') return
+    const el = document.querySelector(`[data-chunk="${CSS.escape(speech.key)}"]`)
+    if (!el) return
+    el.classList.add('is-speaking')
+    if (speech.scope === 'topic') {
+      const r = el.getBoundingClientRect()
+      if (r.top < 70 || r.bottom > window.innerHeight - 90) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
+  }, [speech.key, speech.status, speech.scope])
+
+  const reading = speech.status !== 'idle'
 
   return (
     <div className="topic-layout">
@@ -132,22 +160,46 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
             <span>{topic.part}</span>
             <span>{topic.minutes} min read</span>
           </p>
-          <h1>{topic.title}</h1>
-          {topic.intro.map((p, i) => (
-            <p key={i} className="topic__intro">
-              {p}
-            </p>
-          ))}
+          <div data-chunk="intro" className="chunk">
+            <h1>{topic.title}</h1>
+            {topic.intro.map((p, i) => (
+              <p key={i} className="topic__intro">
+                {p}
+              </p>
+            ))}
+          </div>
+          {supported && (
+            <button
+              className={`listen ${reading && speech.scope === 'topic' ? 'listen--on' : ''}`}
+              onClick={() => (reading && speech.scope === 'topic' ? stop() : play(allChunks, 'topic'))}
+            >
+              <span aria-hidden="true">{reading && speech.scope === 'topic' ? '■' : '🔊'}</span>
+              {reading && speech.scope === 'topic' ? 'Stop listening' : 'Listen to this topic'}
+            </button>
+          )}
         </header>
 
         {topic.sections.map((s) => (
           <section key={s.id} id={s.id} className={`section section--${s.kind}`}>
-            <h2>
+            <h2 data-chunk={`${s.id}:title`}>
               <a href={`#/${topic.slug}/${s.id}`} className="section__anchor">
                 {s.title}
               </a>
               {s.mustKnow && <span className="badge badge--must">Must know</span>}
               {s.modern && <span className="badge">ES6+</span>}
+              {supported && (
+                <SpeakButton
+                  active={reading && speech.section === s.id}
+                  label={s.title}
+                  onClick={() =>
+                    reading && speech.section === s.id
+                      ? stop()
+                      : speech.scope === 'topic' && reading
+                        ? play(allChunks, 'topic', `${s.id}:title`)
+                        : play(sectionChunks(s), 'section')
+                  }
+                />
+              )}
             </h2>
             {s.kind === 'questions' ? (
               <Questions section={s} />
@@ -156,7 +208,11 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
             ) : s.kind === 'practice' ? (
               <Practice section={s} slug={topic.slug} tasks={tasks} onToggle={onToggleTask} />
             ) : (
-              s.blocks.map((b, i) => <BlockView key={i} block={b} />)
+              s.blocks.map((b, i) => (
+                <div key={i} className="chunk" data-chunk={`${s.id}:${i}`}>
+                  <BlockView block={b} />
+                </div>
+              ))
             )}
           </section>
         ))}
@@ -197,6 +253,8 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
           )}
         </nav>
       </article>
+
+      {reading && <SpeechPlayer sections={topic.sections} />}
 
       <aside className="toc" aria-label="On this page">
         <p className="toc__title">On this page</p>
