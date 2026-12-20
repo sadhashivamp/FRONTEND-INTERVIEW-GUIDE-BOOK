@@ -35,6 +35,10 @@ export type TechId =
   | 'testing'
   | 'git'
   | 'dsa'
+  | 'python'
+  | 'numpy'
+  | 'pandas'
+  | 'sql'
   | 'senior'
 
 export interface Topic {
@@ -199,6 +203,66 @@ const TECH_DEFS: TechDef[] = [
       { name: 'Data structures', upTo: 11 },
       { name: 'Advanced', upTo: 13 },
       { name: 'Revision', upTo: 14 },
+    ],
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    short: 'Py',
+    label: 'Python',
+    badge: { bg: '#FFE9C7', fg: '#8A4B00' },
+    folder: 'python',
+    parts: [
+      { name: 'Python basics', upTo: 4 },
+      { name: 'Data structures', upTo: 6 },
+      { name: 'Functions & iteration', upTo: 8 },
+      { name: 'Object-oriented Python', upTo: 10 },
+      { name: 'Working with Python', upTo: 12 },
+      { name: 'Advanced Python', upTo: 15 },
+      { name: 'Practice & interview', upTo: 18 },
+    ],
+  },
+  {
+    id: 'numpy',
+    name: 'NumPy',
+    short: 'NP',
+    label: 'NumPy',
+    badge: { bg: '#E6E6FF', fg: '#3D3D99' },
+    folder: 'numpy',
+    parts: [
+      { name: 'Arrays', upTo: 3 },
+      { name: 'Working with arrays', upTo: 6 },
+      { name: 'Beyond the basics', upTo: 8 },
+      { name: 'Practice & interview', upTo: 10 },
+    ],
+  },
+  {
+    id: 'pandas',
+    name: 'Pandas',
+    short: 'PD',
+    label: 'Pandas',
+    badge: { bg: '#F7E1F5', fg: '#8A1F7A' },
+    folder: 'pandas',
+    parts: [
+      { name: 'Getting started', upTo: 3 },
+      { name: 'Cleaning & transforming', upTo: 6 },
+      { name: 'Analysis', upTo: 10 },
+      { name: 'Best practices', upTo: 11 },
+      { name: 'Practice & interview', upTo: 13 },
+    ],
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    short: 'SQL',
+    label: 'SQL',
+    badge: { bg: '#EAF1F8', fg: '#34495E' },
+    folder: 'sql',
+    parts: [
+      { name: 'SQL basics', upTo: 3 },
+      { name: 'Querying data', upTo: 7 },
+      { name: 'Database design', upTo: 9 },
+      { name: 'Practice & interview', upTo: 11 },
     ],
   },
   {

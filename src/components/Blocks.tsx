@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { highlight } from 'sugar-high'
+import { highlightCode } from '../highlight'
 import type { Block } from '../content'
 
 export function CodeBlock({ code, lang }: { code: string; lang: string }) {
@@ -22,7 +22,7 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
         </button>
       )}
       <pre>
-        {isText ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: highlight(code) }} />}
+        {isText ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} />}
       </pre>
     </div>
   )

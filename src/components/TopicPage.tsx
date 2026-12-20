@@ -50,7 +50,7 @@ function Quiz({ section }: { section: Section }) {
     const kept = b.code
       .split('\n')
       .filter((line) => {
-        const m = line.match(/^\s*\/\/ Output: (.*)$/)
+        const m = line.match(/^\s*(?:\/\/|#|--) Output: (.*)$/)
         if (m) outputs.push(m[1])
         return !m
       })

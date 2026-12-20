@@ -1,6 +1,6 @@
 # Frontend Interview Guide
 
-Frontend interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook. 11 techs and 146 topics: HTML, CSS, JavaScript, TypeScript, React, Redux Toolkit, Next.js, Unit Testing (Jest + React Testing Library), Git, DSA (with try-it-yourself problems whose solutions are checked in Node), and scenario questions (senior, everyday dev, security, system design, behavioral). Every tech ends with its top interview questions and answers.
+Interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook. 15 techs and 198 topics: HTML, CSS, JavaScript, TypeScript, React, Redux Toolkit, Next.js, Unit Testing (Jest + React Testing Library), Git, DSA, Python, NumPy, Pandas, SQL, and scenario questions (senior, everyday dev, security, system design, behavioral). Code examples in DSA, Python, NumPy, Pandas and SQL were run, and the outputs shown are the real results.
 
 **Live:** https://sadhashivamp.github.io/FRONTEND-INTERVIEW-GUIDE-BOOK/
 
@@ -15,7 +15,7 @@ Frontend interview notes, one topic at a time, built from my Notion **FRONTEND-I
 
 ## Editing content
 
-Each tech has a folder in `src/content/` (`html/`, `css/`, `js/`, `ts/`, `react/`, `redux/`, `next/`, `testing/`, `git/`, `dsa/`, `senior/`), and each topic is a markdown file in it, e.g. `js/13-closures.md` or `ts/06-generics.md`. New techs are registered in `TECH_DEFS` in `src/content.ts`. Topic format:
+Each tech has a folder in `src/content/` (`html/`, `css/`, `js/`, `ts/`, `react/`, `redux/`, `next/`, `testing/`, `git/`, `dsa/`, `python/`, `numpy/`, `pandas/`, `sql/`, `senior/`), and each topic is a markdown file in it, e.g. `js/13-closures.md` or `ts/06-generics.md`. New techs are registered in `TECH_DEFS` in `src/content.ts`. Topic format:
 
 ```md
 ## Topic title

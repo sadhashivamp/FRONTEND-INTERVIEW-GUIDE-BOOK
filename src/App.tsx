@@ -146,8 +146,8 @@ function Home({ tech, learned, lastTopic }: { tech: Tech; learned: string[]; las
             [tech.conceptCount, tech.id === 'senior' ? 'scenarios' : 'concepts'],
             [tech.quizCount, 'try-it-yourself problems'],
             [tech.questionCount, 'interview questions'],
-          ])}{' '}
-          for frontend interviews. Read a topic, try the practice tasks, then mark it as learned.
+          ])}
+          . Read a topic, try the practice tasks, then mark it as learned.
         </p>
         <div className="home__actions">
           {resume ? (
