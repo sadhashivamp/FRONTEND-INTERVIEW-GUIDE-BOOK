@@ -1,18 +1,18 @@
 :root {
-  /* yellow notebook (legal pad) palette */
-  --paper: #fdf3c4;
-  --surface: #fffae3;
-  --ink: #1f2a44;
-  --muted: #5f5434;
-  --rule: #eadb94;
-  --rule-strong: #d9c573;
-  --hl: rgba(255, 128, 150, 0.34);
-  --hl-solid: #ffb3c1;
-  --done: #23794a;
-  --code-bg: #fffbe9;
-  --focus: #2f5fd0;
-  --sidebar: #f8e9a6;
-  --margin-line: rgba(208, 64, 64, 0.45);
+  /* bright yellow notebook palette */
+  --paper: #ffdd1f;
+  --surface: #fff3a6;
+  --ink: #141414;
+  --muted: #4a3d00;
+  --rule: rgba(20, 20, 20, 0.16);
+  --rule-strong: rgba(20, 20, 20, 0.3);
+  --hl: rgba(255, 255, 255, 0.78);
+  --hl-solid: #141414;
+  --done: #0b6b35;
+  --code-bg: #fffbe6;
+  --focus: #1a3fb0;
+  --sidebar: #f5cd00;
+  --margin-line: rgba(200, 30, 30, 0.6);
 
   --sh-keyword: #8a3ffc;
   --sh-string: #0f7b3f;
@@ -502,7 +502,7 @@ h1 {
 .badge--must {
   border-color: transparent;
   background: var(--hl-solid);
-  color: #1d2939;
+  color: var(--paper);
 }
 
 /* the one bold move: definitions are highlighter-marked */
