@@ -1,6 +1,6 @@
 # Frontend Interview Guide
 
-Interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook. 15 techs and 198 topics: HTML, CSS, JavaScript, TypeScript, React, Redux Toolkit, Next.js, Unit Testing (Jest + React Testing Library), Git, DSA, Python, NumPy, Pandas, SQL, and scenario questions (senior, everyday dev, security, system design, behavioral). Code examples in DSA, Python, NumPy, Pandas and SQL were run, and the outputs shown are the real results.
+Interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-GUIDE** notebook. 15 techs and 202 topics: HTML, CSS, JavaScript, TypeScript, React, Redux Toolkit, Next.js, Unit Testing (Jest + React Testing Library), Git, DSA, Python, NumPy, Pandas, SQL, and scenario questions (senior, everyday dev, security, system design, behavioral). Code examples in DSA, Python, NumPy, Pandas and SQL were run, and the outputs shown are the real results.
 
 **Live:** https://sadhashivamp.github.io/FRONTEND-INTERVIEW-GUIDE-BOOK/
 

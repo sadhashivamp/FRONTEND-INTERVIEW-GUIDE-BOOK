@@ -1,4 +1,4 @@
-## React Machine Coding Round
+## Machine Coding: Classic Problems
 In the machine coding round you build a small working component in 30–60 minutes. Interviewers look for clean state, correct updates, edge cases and accessibility, not fancy styling. Try each task first, then compare with the solution.
 ---
 ### ❓ 1. Todo List ⭐
@@ -265,6 +265,16 @@ function PaginatedList({ items, pageSize = 5 }) {
 // scrolls near the bottom. Stop when there is no more data.
 ```
 ```jsx
+// mock API: 45 items, 10 per page
+function getItems(page) {
+  return new Promise((resolve) =>
+    setTimeout(() => {
+      const start = (page - 1) * 10;
+      resolve(Array.from({ length: Math.max(0, Math.min(10, 45 - start)) }, (_, i) => ({ id: start + i + 1, title: `Item ${start + i + 1}` })));
+    }, 400)
+  );
+}
+
 function InfiniteList() {
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);

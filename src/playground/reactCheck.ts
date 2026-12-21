@@ -63,7 +63,7 @@ export function canRunInReactEditor(code: string): boolean {
     if (!/^(react|react-dom|react-dom\/client)$/.test(m[1]) && !/\.css$/.test(m[1])) return false
   if (/\brequire\(/.test(code)) return false
   // server components, tests and Next.js-only code
-  if (/async\s+function\s+[A-Z]|['"]use (server|client)['"]|\b(describe|test|it|expect)\(|\bprocess\.env\b/.test(code)) return false
+  if (/async\s+function\s+[A-Z]|['"]use (server|client)['"]|(?<![.\w$])(describe|test|it|expect)\(|\bprocess\.env\b/.test(code)) return false
   const defined = definedNames(code)
   const known = new Set([...defined, ...REACT_EXPORTS, ...DOM_EXPORTS, 'React', 'ReactDOM'])
   // every component used in JSX must exist (X.Provider needs X)
