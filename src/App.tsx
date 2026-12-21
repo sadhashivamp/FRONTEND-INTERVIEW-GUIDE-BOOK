@@ -6,6 +6,16 @@ import { useHashRoute, usePersistent, useProgress, useTheme } from './store'
 const Playground = lazy(() => import('./playground/Playground'))
 const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
 const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
+import { Flashcards } from './components/Flashcards'
+import { cardsFor, counts, useCardStore } from './cards'
+
+function CardsDueDot() {
+  const store = useCardStore()
+  const due = counts(cardsFor({}), store).due
+  return due > 0 ? <span className="rail__dot">{due > 99 ? '99+' : due}</span> : null
+}
+
+
 import { TopicPage } from './components/TopicPage'
 
 function topicSize(t: Topic) {
@@ -46,7 +56,7 @@ function Sidebar({
   tech: Tech
   current?: string
   learned: string[]
-  playground: 'js' | 'react' | 'html' | null
+  playground: 'js' | 'react' | 'html' | 'cards' | null
   open: boolean
   onClose: () => void
   onSearch: () => void
@@ -60,6 +70,25 @@ function Sidebar({
         <nav className="rail" aria-label="Subjects">
           <a href={`#/${tech.id}`} className="rail__logo" onClick={onClose} aria-label="Frontend Interview Guide home">
             FIG
+          </a>
+          <a
+            href="#/flashcards"
+            className={`rail__item rail__item--editor ${playground === 'cards' ? 'rail__item--active' : ''}`}
+            aria-current={playground === 'cards' ? 'page' : undefined}
+            aria-label="Flashcards"
+            title="Flashcards: revise with spaced repetition"
+            onClick={onClose}
+          >
+            <span className="rail__badge rail__badge--cards" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <rect x="3" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M7 3h12a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <CardsDueDot />
+            </span>
+            <span className="rail__label" aria-hidden="true">
+              Cards
+            </span>
           </a>
           <a
             href="#/playground"
@@ -180,6 +209,16 @@ function Sidebar({
   )
 }
 
+function HomeCardsButton({ tech }: { tech: Tech }) {
+  const store = useCardStore()
+  const c = counts(cardsFor({ techs: [tech.id] }), store)
+  return (
+    <a className="btn btn--ghost btn--lg" href="#/flashcards">
+      {c.due > 0 ? `Revise ${c.due} due flashcards` : 'Flashcards'}
+    </a>
+  )
+}
+
 function Home({ tech, learned, lastTopic }: { tech: Tech; learned: string[]; lastTopic: string | null }) {
   const list = tech.topics
   const resume =
@@ -209,6 +248,7 @@ function Home({ tech, learned, lastTopic }: { tech: Tech; learned: string[]; las
           ) : (
             <p className="home__done">You've learned every topic. Pick any one below to revise.</p>
           )}
+          <HomeCardsButton tech={tech} />
           {topQuestions && (
             <a className="btn btn--ghost btn--lg" href={`#/${topQuestions.slug}`}>
               Practice top interview questions
@@ -352,10 +392,12 @@ export default function App() {
   const isPlayground = playgroundKind !== null
   const editorName =
     playgroundKind === 'react' ? 'React Editor' : playgroundKind === 'html' ? 'HTML Editor' : 'JavaScript Editor'
-  const topic = topics.find((t) => t.slug === slug)
+  const isCards = slug === 'flashcards'
+  const cardsTopic = isCards && sectionId ? topics.find((t) => t.slug === sectionId) : undefined
+  const topic = isCards ? undefined : topics.find((t) => t.slug === slug)
   const routeTech = techs.find((t) => t.id === slug)?.id
   const [savedTech, setSavedTech] = usePersistent<TechId>('fig-tech', 'javascript')
-  const techId: TechId = topic?.tech ?? routeTech ?? (techs.some((t) => t.id === savedTech) ? savedTech : 'javascript')
+  const techId: TechId = topic?.tech ?? cardsTopic?.tech ?? routeTech ?? (techs.some((t) => t.id === savedTech) ? savedTech : 'javascript')
   const tech = techById(techId)
   const topicIndex = topic ? tech.topics.indexOf(topic) : -1
   const { learned, toggleLearned, tasks, toggleTask, lastTopic, setLastTopic } = useProgress()
@@ -369,12 +411,14 @@ export default function App() {
 
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
-    document.title = isPlayground
+    document.title = isCards
+      ? `${cardsTopic ? cardsTopic.title + ' flashcards' : 'Flashcards'} | Frontend Interview Guide`
+      : isPlayground
       ? `${editorName} | Frontend Interview Guide`
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground, editorName])
+  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -397,7 +441,7 @@ export default function App() {
         tech={tech}
         current={topic?.slug}
         learned={learned}
-        playground={playgroundKind}
+        playground={isCards ? 'cards' : playgroundKind}
         open={navOpen}
         onClose={() => setNavOpen(false)}
         onSearch={() => {
@@ -413,7 +457,25 @@ export default function App() {
             </svg>
           </button>
           <nav className="crumbs" aria-label="Breadcrumb">
-            {isPlayground ? (
+            {isCards ? (
+              cardsTopic ? (
+                <>
+                  <a href="#/flashcards" className="crumbs__tech">
+                    Flashcards
+                  </a>
+                  <span className="crumbs__sep" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="crumbs__current" aria-current="page">
+                    {cardsTopic.title}
+                  </span>
+                </>
+              ) : (
+                <span className="crumbs__current" aria-current="page">
+                  Flashcards
+                </span>
+              )
+            ) : isPlayground ? (
               <span className="crumbs__current" aria-current="page">
                 {editorName}
               </span>
@@ -471,6 +533,8 @@ export default function App() {
                 <Playground />
               )}
             </Suspense>
+          ) : isCards ? (
+            <Flashcards topicSlug={cardsTopic?.slug} />
           ) : topic ? (
             <TopicPage
               topic={topic}

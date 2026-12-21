@@ -3,6 +3,7 @@ import type { Section, Topic } from '../content'
 import { BlockView, CodeBlock } from './Blocks'
 import { play, sectionChunks, stop, supported, topicChunks, useSpeech } from '../speech'
 import { SpeakButton, SpeechPlayer } from './SpeechPlayer'
+import { cardsFor } from '../cards'
 
 interface Props {
   topic: Topic
@@ -132,6 +133,7 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
   const concepts = topic.sections.filter((s) => s.kind === 'concept')
   const speech = useSpeech()
   const allChunks = useMemo(() => topicChunks(topic), [topic])
+  const cardCount = useMemo(() => cardsFor({ topic: topic.slug }).length, [topic])
 
   // stop reading when leaving the topic
   useEffect(() => () => stop(), [topic.slug])
@@ -168,6 +170,7 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
               </p>
             ))}
           </div>
+          <div className="topic__tools">
           {supported && (
             <button
               className={`listen ${reading && speech.scope === 'topic' ? 'listen--on' : ''}`}
@@ -177,6 +180,16 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
               {reading && speech.scope === 'topic' ? 'Stop listening' : 'Listen to this topic'}
             </button>
           )}
+          {cardCount > 0 && (
+            <a className="listen" href={`#/flashcards/${topic.slug}`}>
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <rect x="3" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M7 3h12a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              Practise {cardCount} flashcards
+            </a>
+          )}
+          </div>
         </header>
 
         {topic.sections.map((s) => (
