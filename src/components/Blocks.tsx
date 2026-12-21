@@ -3,12 +3,12 @@ import { highlightCode } from '../highlight'
 import type { Block } from '../content'
 import { canRunInReactEditor, htmlShowsSomething } from '../playground/reactCheck'
 
-export function CodeBlock({ code, lang }: { code: string; lang: string }) {
+export function CodeBlock({ code, lang, noRun = false }: { code: string; lang: string; noRun?: boolean }) {
   const [copied, setCopied] = useState(false)
   const isText = lang === 'text'
-  const runnable = lang === 'js' || lang === 'javascript'
-  const reactRunnable = (lang === 'jsx' || lang === 'tsx') && canRunInReactEditor(code)
-  const htmlRunnable = lang === 'html' && htmlShowsSomething(code)
+  const runnable = !noRun && (lang === 'js' || lang === 'javascript')
+  const reactRunnable = !noRun && (lang === 'jsx' || lang === 'tsx') && canRunInReactEditor(code)
+  const htmlRunnable = !noRun && lang === 'html' && htmlShowsSomething(code)
   const target = reactRunnable
     ? { key: 'fig-react-handoff', hash: '#/react-editor', label: '▶ Try it in the React editor' }
     : htmlRunnable

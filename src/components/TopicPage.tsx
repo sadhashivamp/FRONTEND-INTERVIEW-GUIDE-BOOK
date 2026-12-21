@@ -4,6 +4,7 @@ import { BlockView, CodeBlock } from './Blocks'
 import { play, sectionChunks, stop, supported, topicChunks, useSpeech } from '../speech'
 import { SpeakButton, SpeechPlayer } from './SpeechPlayer'
 import { cardsFor, hash } from '../cards'
+import { practicalForTopic } from '../practical/practical'
 import {
   logActivity,
   logTopicVisit,
@@ -283,6 +284,11 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
               Practise {cardCount} flashcards
             </a>
           )}
+          {practicalForTopic(topic.slug).map((p) => (
+            <a key={p.id} className="listen listen--practical" href={`#/practical/${p.id}`}>
+              <span aria-hidden="true">🛠</span>Practical view
+            </a>
+          ))}
           {EXPLAINER_FOR[topic.slug] && (
             <a className="listen" href={`#/visual/${EXPLAINER_FOR[topic.slug]}`}>
               <span aria-hidden="true">▶</span>See it animated

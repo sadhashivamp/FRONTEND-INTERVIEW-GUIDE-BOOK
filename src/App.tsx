@@ -9,6 +9,7 @@ const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { Flashcards } from './components/Flashcards'
 import { InstallButton, UpdateToast } from './components/Pwa'
 import { EditorsPage, HomeDashboard, LearnPage, PracticePage } from './components/Hub'
+import { PracticalList, PracticalPage } from './practical/PracticalPage'
 import { MockInterview } from './components/MockInterview'
 import { MePage } from './components/MePage'
 import { SavedPage } from './components/SavedPage'
@@ -430,6 +431,7 @@ export default function App() {
   const isLearn = slug === 'learn'
   const isPractice = slug === 'practice'
   const isEditors = slug === 'editors'
+  const isPractical = slug === 'practical'
   const toolKind = isMe ? 'me' : isSaved ? 'saved' : isQuiz ? 'quiz' : isVisual ? 'visual' : null
   const toolTitle = isMe ? 'Your progress' : isSaved ? 'Saved' : isQuiz ? "What's the output?" : isVisual ? 'Visual explainers' : ''
   const challenge = isChallenges && sectionId ? challengeById.get(sectionId) : undefined
@@ -451,7 +453,7 @@ export default function App() {
   const isHub = isHome || isLearn || isPractice || isEditors
   const section: Section | null = isHome
     ? 'home'
-    : isLearn || topic || routeTech || (isCards && cardsTopic)
+    : isLearn || isPractical || topic || routeTech || (isCards && cardsTopic)
       ? 'learn'
       : isPractice || isCards || isMock || isChallenges || isQuiz || isVisual
         ? 'practice'
@@ -467,7 +469,9 @@ export default function App() {
 
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
-    document.title = isHub
+    document.title = isPractical
+      ? 'Practical views | Frontend Interview Guide'
+      : isHub
       ? isLearn ? 'Learn | Frontend Interview Guide' : isPractice ? 'Practise | Frontend Interview Guide' : isEditors ? 'Editors | Frontend Interview Guide' : 'Frontend Interview Guide'
       : toolKind
       ? `${toolTitle} | Frontend Interview Guide`
@@ -482,7 +486,7 @@ export default function App() {
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge, toolKind, toolTitle, isHub, isLearn, isPractice, isEditors])
+  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge, toolKind, toolTitle, isHub, isLearn, isPractice, isEditors, isPractical])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -528,7 +532,13 @@ export default function App() {
           {!isHub && (
             <div className="subbar">
           <nav className="crumbs" aria-label="Breadcrumb">
-            {toolKind ? (
+            {isPractical ? (
+              <>
+                <a href="#/practical" className="crumbs__tech">
+                  Practical views
+                </a>
+              </>
+            ) : toolKind ? (
               <span className="crumbs__current" aria-current="page">
                 {toolTitle}
               </span>
@@ -643,6 +653,8 @@ export default function App() {
               tasks={tasks}
               onToggleTask={toggleTask}
             />
+          ) : isPractical ? (
+            sectionId ? <PracticalPage id={sectionId} /> : <PracticalList />
           ) : isLearn ? (
             <LearnPage learned={learned} />
           ) : isPractice ? (

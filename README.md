@@ -61,3 +61,7 @@ npm run dev
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
 
 Built with React, TypeScript and Vite.
+
+## Practical views
+
+`#/practical` explains concepts as real features (a product feed, a search box, a signup form). Each view has: where you see it, an interactive flow you can play step by step, the build in small steps, runnable code, common mistakes and an interview answer. Views live in `src/content-practical/*.md`; a `flow` code fence describes the diagram (`Title | sub :: note`, `!warn`/`!ok`/`!bad`/`!info` for tone, `?Question` for a decision, `YES: a || NO: b` for a branch).

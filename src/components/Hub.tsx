@@ -2,6 +2,7 @@ import { techs, topics, type Tech } from '../content'
 import { cards, counts, useCardStore } from '../cards'
 import { CHALLENGES, useChallengeStore } from '../challenges/store'
 import { dayKey, streaks, useActivity, usePlan, useWeak } from '../userdata'
+import { PRACTICALS } from '../practical/practical'
 
 // ---------- shared pieces ----------
 function CourseCard({ tech, learned }: { tech: Tech; learned: string[] }) {
@@ -62,6 +63,7 @@ function usePracticeTools(): Tool[] {
     { href: '#/mock-interview', title: 'Mock interview', sub: mockLast || 'Timed, read aloud', icon: '🎙' },
     { href: '#/challenges', title: 'Coding challenges', sub: `${solved} / ${CHALLENGES.length} solved`, icon: '</>' },
     { href: '#/output-quiz', title: 'Output quiz', sub: best ? `Best ${best}%` : 'Predict what it prints', icon: '?' },
+    { href: '#/practical', title: 'Practical views', sub: `${PRACTICALS.length} real features`, icon: '🛠' },
     { href: '#/visual', title: 'Visual explainers', sub: '3 animations', icon: '▶' },
     { href: '#/saved', title: 'Weak spots', sub: weak.length ? `${weak.length} to practise` : 'Questions you mark', icon: '⚑' },
   ]
@@ -164,6 +166,14 @@ export function LearnPage({ learned }: { learned: string[] }) {
         <h1>Learn</h1>
         <p>{techs.length} courses and {topics.length} topics, from HTML to React, DSA and SQL. Pick a course to see its topics.</p>
       </header>
+      <a className="pv-banner" href="#/practical">
+        <span className="pv-banner__icon" aria-hidden="true">🛠</span>
+        <span>
+          <b>Practical views</b>
+          <small>{PRACTICALS.length} concepts explained as real features: the flow, the code, the mistakes and the interview answer.</small>
+        </span>
+        <span aria-hidden="true">→</span>
+      </a>
       <CourseGrid learned={learned} />
     </div>
   )
