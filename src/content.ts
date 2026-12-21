@@ -135,7 +135,7 @@ const TECH_DEFS: TechDef[] = [
       { name: 'Building apps', upTo: 12 },
       { name: 'Advanced React', upTo: 16 },
       { name: 'Interview practice', upTo: 18 },
-      { name: 'Machine coding round', upTo: 23 },
+      { name: 'Machine coding round', upTo: 25 },
     ],
   },
   {

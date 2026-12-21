@@ -1,5 +1,5 @@
 ## Machine Coding Round: How to Crack It ⭐
-In a machine coding round you build a small, working feature in React in 45–90 minutes, usually from scratch, while the interviewer watches or reviews it later. Product companies (Flipkart, Swiggy, Razorpay, Atlassian, Uber) and many service-company senior rounds use it. This topic explains what interviewers check and gives a step-by-step plan; the next topics have the most asked problems with full solutions you can run.
+In a machine coding round you build a small, working feature in React in 45–90 minutes, usually from scratch, while the interviewer watches or reviews it later. Product companies (Flipkart, Swiggy, Razorpay, Atlassian, Uber) and many service-company senior rounds use it. This topic explains what interviewers check and gives a step-by-step plan. The next 6 topics have 41 of the most asked problems (classics, UI components, data and state, games, forms, and real apps), each with a full solution you can run in the React editor.
 ---
 ### 🔹 What the Round Looks Like ⭐
 > A machine coding round is a practical test: you get a problem like "build an autocomplete" or "build tic-tac-toe", a fixed time, and you must deliver working, readable code. A working simple version beats a half-built fancy one.

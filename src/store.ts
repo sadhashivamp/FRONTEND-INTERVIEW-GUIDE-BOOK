@@ -23,6 +23,20 @@ export function usePersistent<T>(key: string, fallback: T) {
   return [value, setValue] as const
 }
 
+// carry progress over for topics that were renamed
+try {
+  const RENAMED: Record<string, string> = { 'react-machine-coding-round': 'machine-coding-classic-problems' }
+  for (const key of ['fig-learned', 'fig-last']) {
+    const raw = localStorage.getItem(key)
+    if (!raw) continue
+    let changed = raw
+    for (const [from, to] of Object.entries(RENAMED)) changed = changed.split(`"${from}"`).join(`"${to}"`)
+    if (changed !== raw) localStorage.setItem(key, changed)
+  }
+} catch {
+  /* storage blocked */
+}
+
 export function useProgress() {
   const [learned, setLearned] = usePersistent<string[]>('fig-learned', [])
   const [tasks, setTasks] = usePersistent<string[]>('fig-tasks', [])

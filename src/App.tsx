@@ -428,7 +428,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 
 export default function App() {
   const route = useHashRoute()
-  const [slug, sectionId] = route.split('/')
+  const [rawSlug, sectionId] = route.split('/')
+  // topics that were renamed keep their old links working
+  const RENAMED: Record<string, string> = { 'react-machine-coding-round': 'machine-coding-classic-problems' }
+  const slug = RENAMED[rawSlug] ?? rawSlug
   const playgroundKind = slug === 'playground' ? 'js' : slug === 'react-editor' ? 'react' : slug === 'html-editor' ? 'html' : null
   const isPlayground = playgroundKind !== null
   const editorName =
