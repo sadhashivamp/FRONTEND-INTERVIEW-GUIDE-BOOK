@@ -14,6 +14,12 @@ Interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-
 - **HTML Editor:** `index.html`, `styles.css` and `script.js` tabs with a live page preview and console, like CodePen (9 examples: flexbox, grid, centering, forms, DOM, events, fetch, animation)
 - "Try it" buttons on JavaScript, React and HTML code examples open them in the matching editor
 - **Flashcards with spaced repetition:** about 2,300 cards made from every definition and interview question. Rate each card Again, Hard, Good or Easy and it comes back just before you'd forget it (like Anki). Pick techs, set new cards per day, or practise one topic's cards
+- **Progress dashboard (Me):** daily streak, study calendar, progress by tech, and a study plan that spreads topics until your interview date
+- **Backup and restore:** download your progress as a file and restore it on another device
+- **Saved:** weak spots ("I don't know yet" on any question, practise them as flashcards), bookmarks and your own notes on any section
+- **Quick revision mode:** one switch on topic pages shows only definitions, must-know points and interview answers
+- **"What's the output?" quiz:** every output question from the guide in one scored quiz
+- **Visual explainers:** animated, step-by-step event loop, React render cycle, and a live debounce vs throttle demo
 - **Installable app (PWA):** add it to your phone or laptop home screen with its own icon; everything is cached so it works offline, and it shows a message when a new version is ready
 - **Coding challenges:** 49 problems (25 frontend JavaScript like debounce, Promise.all and polyfills, 24 DSA) with a code editor, example tests, hidden edge-case tests on Submit, hints, model solutions and complexity
 - **Mock interview:** random questions from the techs you pick, read aloud with a timer. Answer out loud (Chrome, Edge and Safari can write down what you say), compare with the model answer, rate yourself, and send weak answers to your flashcards

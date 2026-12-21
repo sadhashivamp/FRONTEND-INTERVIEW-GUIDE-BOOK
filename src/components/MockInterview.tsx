@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { techById, techs, type TechId } from '../content'
 import { cards, markForReview, type Card } from '../cards'
 import { play, speakable, stop, supported as speechSupported } from '../speech'
+import { logActivity, toggleWeak } from '../userdata'
 
 // ---------- settings and history (saved in this browser) ----------
 type Rating = 'nailed' | 'partly' | 'missed' | 'skipped'
@@ -306,10 +307,11 @@ function Results({ questions, answers, onAgain, onSetup }: { questions: Card[]; 
             disabled={added}
             onClick={() => {
               markForReview(weak.map((a) => a.id))
+              weak.forEach((a) => toggleWeak(a.id, true))
               setAdded(true)
             }}
           >
-            {added ? `Added ${weak.length} to today's flashcards` : `Add ${weak.length} weak answers to flashcards`}
+            {added ? `Added ${weak.length} to weak spots and today's flashcards` : `Add ${weak.length} weak answers to weak spots and flashcards`}
           </button>
         )}
         <button className="btn btn--ghost" onClick={onAgain}>
@@ -381,6 +383,7 @@ export function MockInterview() {
 
   const saveSession = (all: Answer[]) => {
     if (!all.length) return
+    logActivity(all.length)
     const score = all.reduce((n, a) => n + (a.rating === 'nailed' ? 1 : a.rating === 'partly' ? 0.5 : 0), 0)
     const past: Past = { date: Date.now(), techs: settings.techs, count: all.length, score }
     const h = [past, ...history].slice(0, 30)

@@ -1,6 +1,7 @@
 // Flashcards built from the guide (definitions + interview questions) with spaced repetition.
 import { useSyncExternalStore } from 'react'
 import { techs, topics, type TechId } from './content'
+import { logActivity } from './userdata'
 
 export type Card = {
   id: string
@@ -28,7 +29,7 @@ const MIN = 60_000
 const DAY = 86_400_000
 
 // short stable hash so ids survive small reorderings of the notes
-function hash(s: string): string {
+export function hash(s: string): string {
   let h = 5381
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0
   return (h >>> 0).toString(36)
@@ -173,6 +174,7 @@ export function intervalLabel(prev: CardState | undefined, grade: Grade): string
 }
 
 export function grade(id: string, g: Grade) {
+  logActivity(1)
   const prev = store.states[id]
   const next = schedule(prev, g)
   const newToday = !prev ? { day: today(), count: (store.newToday.day === today() ? store.newToday.count : 0) + 1 } : store.newToday

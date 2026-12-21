@@ -9,10 +9,40 @@ const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { Flashcards } from './components/Flashcards'
 import { InstallButton, UpdateToast } from './components/Pwa'
 import { MockInterview } from './components/MockInterview'
+import { MePage } from './components/MePage'
+import { SavedPage } from './components/SavedPage'
+import { OutputQuiz } from './components/OutputQuiz'
+const ExplainersPage = lazy(() => import('./explainers/ExplainersPage'))
 import { ChallengeList } from './components/ChallengeList'
 import { challengeById } from './challenges/store'
 const ChallengePage = lazy(() => import('./challenges/ChallengePage'))
 import { cardsFor, counts, useCardStore } from './cards'
+
+function RailTool({ href, id, active, label, title, icon, onClose }: { href: string; id: string; active: string | null; label: string; title: string; icon: React.ReactNode; onClose?: () => void }) {
+  return (
+    <a
+      href={href}
+      className={`rail__item rail__item--editor ${active === id ? 'rail__item--active' : ''}`}
+      aria-current={active === id ? 'page' : undefined}
+      aria-label={title}
+      title={title}
+      onClick={onClose}
+    >
+      <span className="rail__badge rail__badge--cards" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="rail__label" aria-hidden="true">
+        {label}
+      </span>
+    </a>
+  )
+}
+
+const svg = (d: string) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+)
 
 function CardsDueDot() {
   const store = useCardStore()
@@ -61,7 +91,7 @@ function Sidebar({
   tech: Tech
   current?: string
   learned: string[]
-  playground: 'js' | 'react' | 'html' | 'cards' | 'mock' | 'challenges' | null
+  playground: 'js' | 'react' | 'html' | 'cards' | 'mock' | 'challenges' | 'me' | 'saved' | 'quiz' | 'visual' | null
   open: boolean
   onClose: () => void
   onSearch: () => void
@@ -76,6 +106,8 @@ function Sidebar({
           <a href={`#/${tech.id}`} className="rail__logo" onClick={onClose} aria-label="Frontend Interview Guide home">
             FIG
           </a>
+          <RailTool href="#/me" id="me" active={playground} label="Me" title="Your progress, streak, study plan and backup" onClose={onClose} icon={svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0')} />
+          <RailTool href="#/saved" id="saved" active={playground} label="Saved" title="Weak spots, bookmarks and notes" onClose={onClose} icon={svg('M6 3h12v18l-6-4-6 4z')} />
           <a
             href="#/flashcards"
             className={`rail__item rail__item--editor ${playground === 'cards' ? 'rail__item--active' : ''}`}
@@ -131,6 +163,8 @@ function Sidebar({
               Challenges
             </span>
           </a>
+          <RailTool href="#/output-quiz" id="quiz" active={playground} label="Output" title="What's the output? quiz" onClose={onClose} icon={svg('M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14M12 18h.01')} />
+          <RailTool href="#/visual" id="visual" active={playground} label="Visual" title="Visual explainers: animated diagrams" onClose={onClose} icon={svg('M5 3l14 9-14 9z')} />
           <a
             href="#/playground"
             className={`rail__item rail__item--editor ${playground === 'js' ? 'rail__item--active' : ''}`}
@@ -439,6 +473,12 @@ export default function App() {
   const isCards = slug === 'flashcards'
   const isMock = slug === 'mock-interview'
   const isChallenges = slug === 'challenges'
+  const isMe = slug === 'me'
+  const isSaved = slug === 'saved'
+  const isQuiz = slug === 'output-quiz'
+  const isVisual = slug === 'visual'
+  const toolKind = isMe ? 'me' : isSaved ? 'saved' : isQuiz ? 'quiz' : isVisual ? 'visual' : null
+  const toolTitle = isMe ? 'Your progress' : isSaved ? 'Saved' : isQuiz ? "What's the output?" : isVisual ? 'Visual explainers' : ''
   const challenge = isChallenges && sectionId ? challengeById.get(sectionId) : undefined
   const cardsTopic = isCards && sectionId ? topics.find((t) => t.slug === sectionId) : undefined
   const topic = isCards ? undefined : topics.find((t) => t.slug === slug)
@@ -458,7 +498,9 @@ export default function App() {
 
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
-    document.title = isChallenges
+    document.title = toolKind
+      ? `${toolTitle} | Frontend Interview Guide`
+      : isChallenges
       ? `${challenge ? challenge.title + ' challenge' : 'Coding challenges'} | Frontend Interview Guide`
       : isMock
       ? 'Mock interview | Frontend Interview Guide'
@@ -469,7 +511,7 @@ export default function App() {
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge])
+  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge, toolKind, toolTitle])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -492,7 +534,7 @@ export default function App() {
         tech={tech}
         current={topic?.slug}
         learned={learned}
-        playground={isCards ? 'cards' : isMock ? 'mock' : isChallenges ? 'challenges' : playgroundKind}
+        playground={toolKind ?? (isCards ? 'cards' : isMock ? 'mock' : isChallenges ? 'challenges' : playgroundKind)}
         open={navOpen}
         onClose={() => setNavOpen(false)}
         onSearch={() => {
@@ -508,7 +550,11 @@ export default function App() {
             </svg>
           </button>
           <nav className="crumbs" aria-label="Breadcrumb">
-            {isChallenges ? (
+            {toolKind ? (
+              <span className="crumbs__current" aria-current="page">
+                {toolTitle}
+              </span>
+            ) : isChallenges ? (
               challenge ? (
                 <>
                   <a href="#/challenges" className="crumbs__tech">
@@ -607,6 +653,16 @@ export default function App() {
                 <Playground />
               )}
             </Suspense>
+          ) : isMe ? (
+            <MePage learned={learned} />
+          ) : isSaved ? (
+            <SavedPage tab={sectionId} />
+          ) : isQuiz ? (
+            <OutputQuiz />
+          ) : isVisual ? (
+            <Suspense fallback={<p className="para">Loading…</p>}>
+              <ExplainersPage id={sectionId} />
+            </Suspense>
           ) : isChallenges ? (
             challenge ? (
               <Suspense fallback={<p className="para">Loading editor…</p>}>
@@ -618,7 +674,7 @@ export default function App() {
           ) : isMock ? (
             <MockInterview />
           ) : isCards ? (
-            <Flashcards topicSlug={cardsTopic?.slug} />
+            <Flashcards topicSlug={sectionId === 'weak' ? 'weak' : cardsTopic?.slug} />
           ) : topic ? (
             <TopicPage
               topic={topic}

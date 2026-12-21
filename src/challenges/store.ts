@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { FRONTEND } from './frontend'
 import { DSA } from './dsa'
 import type { Challenge } from './types'
+import { logActivity } from '../userdata'
 
 export const CHALLENGES: Challenge[] = [...FRONTEND, ...DSA]
 export const challengeById = new Map(CHALLENGES.map((c) => [c.id, c]))
@@ -43,12 +44,14 @@ export function useChallengeStore(): Store {
 }
 
 export function markTried(id: string) {
+  logActivity(1)
   if (store.tried[id]) return
   store = { ...store, tried: { ...store.tried, [id]: Date.now() } }
   save()
 }
 
 export function markSolved(id: string) {
+  if (!store.solved[id]) logActivity(3)
   store = { ...store, solved: { ...store.solved, [id]: store.solved[id] ?? Date.now() }, tried: { ...store.tried, [id]: store.tried[id] ?? Date.now() } }
   save()
 }

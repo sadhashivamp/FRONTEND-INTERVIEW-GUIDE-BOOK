@@ -3,7 +3,28 @@ import type { Section, Topic } from '../content'
 import { BlockView, CodeBlock } from './Blocks'
 import { play, sectionChunks, stop, supported, topicChunks, useSpeech } from '../speech'
 import { SpeakButton, SpeechPlayer } from './SpeechPlayer'
-import { cardsFor } from '../cards'
+import { cardsFor, hash } from '../cards'
+import {
+  logActivity,
+  logTopicVisit,
+  saveNote,
+  setRevisionMode,
+  toggleBookmark,
+  toggleWeak,
+  useBookmarks,
+  useNotes,
+  useRevisionMode,
+  useWeak,
+} from '../userdata'
+
+// topics that have an animated explainer
+const EXPLAINER_FOR: Record<string, string> = {
+  'synchronous-asynchronous-event-loop': 'event-loop',
+  'promises': 'event-loop',
+  'how-react-renders-under-the-hood': 'react-render',
+  'react-introduction-virtual-dom': 'react-render',
+  'debounce-throttle-memoization-currying': 'debounce-throttle',
+}
 
 interface Props {
   topic: Topic
@@ -17,24 +38,39 @@ interface Props {
   onToggleTask: (id: string) => void
 }
 
-function Questions({ section }: { section: Section }) {
+function Questions({ section, slug, revision }: { section: Section; slug: string; revision: boolean }) {
   const [open, setOpen] = useState<number[]>([])
+  const weak = useWeak()
   return (
     <ol className="questions">
       {section.questions!.map((qa, i) => {
-        const shown = open.includes(i)
+        const shown = revision || open.includes(i)
+        const id = `${slug}:q:${hash(qa.q)}`
+        const isWeak = weak.includes(id)
         return (
-          <li key={i} className="question" data-chunk={`${section.id}:q${i}`}>
+          <li key={i} className={`question ${isWeak ? 'question--weak' : ''}`} data-chunk={`${section.id}:q${i}`}>
             <span className="question__q">{qa.q}</span>
             {qa.a && (
               <>
-                <button
-                  className="question__toggle"
-                  aria-expanded={shown}
-                  onClick={() => setOpen((o) => (shown ? o.filter((x) => x !== i) : [...o, i]))}
-                >
-                  {shown ? 'Hide answer' : 'Show answer'}
-                </button>
+                <span className="question__actions">
+                  {!revision && (
+                    <button
+                      className="question__toggle"
+                      aria-expanded={shown}
+                      onClick={() => setOpen((o) => (shown ? o.filter((x) => x !== i) : [...o, i]))}
+                    >
+                      {shown ? 'Hide answer' : 'Show answer'}
+                    </button>
+                  )}
+                  <button
+                    className={`weak-btn ${isWeak ? 'weak-btn--on' : ''}`}
+                    aria-pressed={isWeak}
+                    onClick={() => toggleWeak(id)}
+                    title={isWeak ? 'Remove from weak spots' : 'Add to weak spots to practise later'}
+                  >
+                    {isWeak ? '⚑ In weak spots' : "⚐ I don't know yet"}
+                  </button>
+                </span>
                 {shown && <p className="question__a">{qa.a}</p>}
               </>
             )}
@@ -42,6 +78,50 @@ function Questions({ section }: { section: Section }) {
         )
       })}
     </ol>
+  )
+}
+
+function NoteEditor({ noteKey, initial, onClose }: { noteKey: string; initial: string; onClose: () => void }) {
+  const [text, setText] = useState(initial)
+  return (
+    <div className="note-editor">
+      <label className="sr-only" htmlFor={`note-${noteKey}`}>
+        Your note
+      </label>
+      <textarea
+        id={`note-${noteKey}`}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        autoFocus
+        placeholder="Your note: an example from your project, what the interviewer asked, a trick to remember…"
+      />
+      <div className="note-editor__bar">
+        <button
+          className="btn btn--primary"
+          onClick={() => {
+            saveNote(noteKey, text)
+            onClose()
+          }}
+        >
+          Save note
+        </button>
+        <button className="btn btn--ghost" onClick={onClose}>
+          Cancel
+        </button>
+        {initial && (
+          <button
+            className="link-btn note-editor__delete"
+            onClick={() => {
+              saveNote(noteKey, '')
+              onClose()
+            }}
+          >
+            Delete note
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -131,6 +211,20 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
   }, [topic.slug, sectionId])
 
   const concepts = topic.sections.filter((s) => s.kind === 'concept')
+  const revision = useRevisionMode()
+  const bookmarks = useBookmarks()
+  const notes = useNotes()
+  const [editing, setEditing] = useState<string | null>(null)
+  useEffect(() => logTopicVisit(topic.slug), [topic.slug])
+
+  // what quick revision mode keeps: definitions everywhere, plus the points of must-know sections
+  const revisionBlocks = (s: Section) =>
+    s.blocks.filter((b) => b.type === 'definition' || (s.mustKnow && (b.type === 'list' || b.type === 'table')))
+  const visibleSections = revision
+    ? topic.sections.filter((s) =>
+        s.kind === 'questions' ? true : s.kind === 'quiz' || s.kind === 'practice' ? false : revisionBlocks(s).length > 0,
+      )
+    : topic.sections
   const speech = useSpeech()
   const allChunks = useMemo(() => topicChunks(topic), [topic])
   const cardCount = useMemo(() => cardsFor({ topic: topic.slug }).length, [topic])
@@ -189,10 +283,32 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
               Practise {cardCount} flashcards
             </a>
           )}
+          {EXPLAINER_FOR[topic.slug] && (
+            <a className="listen" href={`#/visual/${EXPLAINER_FOR[topic.slug]}`}>
+              <span aria-hidden="true">▶</span>See it animated
+            </a>
+          )}
+          <label className={`revision-switch ${revision ? 'revision-switch--on' : ''}`}>
+            <input type="checkbox" role="switch" checked={revision} onChange={(e) => setRevisionMode(e.target.checked)} />
+            <span className="revision-switch__track" aria-hidden="true" />
+            Quick revision
+          </label>
           </div>
+          {revision && (
+            <p className="revision-note">
+              Quick revision is on: only definitions, must-know points and interview answers are shown.{' '}
+              <button className="link-btn" onClick={() => setRevisionMode(false)}>
+                Show everything
+              </button>
+            </p>
+          )}
         </header>
 
-        {topic.sections.map((s) => (
+        {visibleSections.map((s) => {
+          const noteKey = `${topic.slug}#${s.id}`
+          const note = notes[noteKey]
+          const marked = bookmarks.includes(noteKey)
+          return (
           <section key={s.id} id={s.id} className={`section section--${s.kind}`}>
             <h2 data-chunk={`${s.id}:title`}>
               <a href={`#/${topic.slug}/${s.id}`} className="section__anchor">
@@ -213,22 +329,56 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
                   }
                 />
               )}
+              <button
+                className={`sec-btn ${marked ? 'sec-btn--on' : ''}`}
+                onClick={() => toggleBookmark(noteKey)}
+                aria-pressed={marked}
+                aria-label={marked ? `Remove bookmark: ${s.title}` : `Bookmark ${s.title}`}
+                title={marked ? 'Bookmarked' : 'Bookmark'}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M6 3h12v18l-6-4-6 4z" fill={marked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                className={`sec-btn ${note ? 'sec-btn--on' : ''}`}
+                onClick={() => setEditing(editing === noteKey ? null : noteKey)}
+                aria-label={note ? `Edit your note on ${s.title}` : `Add a note to ${s.title}`}
+                title={note ? 'Edit note' : 'Add note'}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                </svg>
+              </button>
             </h2>
+            {editing === noteKey ? (
+              <NoteEditor noteKey={noteKey} initial={note?.text ?? ''} onClose={() => setEditing(null)} />
+            ) : (
+              note && (
+                <div className="note">
+                  <span className="note__label">Your note</span>
+                  <p>{note.text}</p>
+                </div>
+              )
+            )}
             {s.kind === 'questions' ? (
-              <Questions section={s} />
+              <Questions section={s} slug={topic.slug} revision={revision} />
             ) : s.kind === 'quiz' ? (
               <Quiz key={s.id} section={s} />
             ) : s.kind === 'practice' ? (
               <Practice section={s} slug={topic.slug} tasks={tasks} onToggle={onToggleTask} />
             ) : (
-              s.blocks.map((b, i) => (
-                <div key={i} className="chunk" data-chunk={`${s.id}:${i}`}>
-                  <BlockView block={b} />
-                </div>
-              ))
+              s.blocks.map((b, i) =>
+                revision && !revisionBlocks(s).includes(b) ? null : (
+                  <div key={i} className="chunk" data-chunk={`${s.id}:${i}`}>
+                    <BlockView block={b} />
+                  </div>
+                ),
+              )
             )}
           </section>
-        ))}
+          )
+        })}
 
         <div className={`finish ${learned ? 'finish--done' : ''}`}>
           <div>
@@ -239,7 +389,13 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
                 : 'Mark it as learned to track your progress through the guide.'}
             </p>
           </div>
-          <button className={`btn ${learned ? 'btn--ghost' : 'btn--primary'}`} onClick={onToggleLearned}>
+          <button
+            className={`btn ${learned ? 'btn--ghost' : 'btn--primary'}`}
+            onClick={() => {
+              if (!learned) logActivity(2)
+              onToggleLearned()
+            }}
+          >
             {learned ? 'Unmark' : 'Mark as learned'}
           </button>
         </div>
@@ -272,7 +428,7 @@ export function TopicPage({ topic, total, prev, next, sectionId, learned, onTogg
       <aside className="toc" aria-label="On this page">
         <p className="toc__title">On this page</p>
         <ul>
-          {topic.sections.map((s) => (
+          {visibleSections.map((s) => (
             <li key={s.id} className={s.kind !== 'concept' && s.kind !== 'quiz' ? 'toc__extra' : ''}>
               <a href={`#/${topic.slug}/${s.id}`}>{s.title}</a>
             </li>

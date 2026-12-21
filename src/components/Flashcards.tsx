@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { techById, techs, topics, type TechId } from '../content'
 import {
+  cards,
   buildSession,
   cardsFor,
   counts,
@@ -18,6 +19,7 @@ import {
   type Grade,
 } from '../cards'
 import { play, speakable, stop, supported, useSpeech } from '../speech'
+import { useWeak } from '../userdata'
 
 const GRADES: { g: Grade; label: string; key: string }[] = [
   { g: 0, label: 'Again', key: '1' },
@@ -216,9 +218,14 @@ function Review({ initial, onExit, title }: { initial: Card[]; onExit: () => voi
 export function Flashcards({ topicSlug }: { topicSlug?: string }) {
   const store = useCardStore()
   const [session, setSession] = useState<Card[] | null>(null)
-  const topic = topicSlug ? topics.find((t) => t.slug === topicSlug) : undefined
+  const weakIds = useWeak()
+  const isWeak = topicSlug === 'weak'
+  const topic = topicSlug && !isWeak ? topics.find((t) => t.slug === topicSlug) : undefined
   const selected = store.settings.techs
-  const list = useMemo(() => cardsFor(topic ? { topic: topic.slug } : { techs: selected }), [topic, selected])
+  const list = useMemo(
+    () => (isWeak ? weakIds.map((id) => cards.find((c) => c.id === id)).filter((c): c is Card => !!c) : cardsFor(topic ? { topic: topic.slug } : { techs: selected })),
+    [isWeak, weakIds, topic, selected],
+  )
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const c = useMemo(() => counts(list, store), [list, store])
 
@@ -226,9 +233,31 @@ export function Flashcards({ topicSlug }: { topicSlug?: string }) {
     setSession(null)
   }, [topicSlug])
 
-  const title = topic ? topic.title : 'Flashcards'
+  const title = isWeak ? 'Weak spots' : topic ? topic.title : 'Flashcards'
 
-  if (session) return <Review initial={session} title={topic ? topic.title : 'Flashcards'} onExit={() => setSession(null)} />
+  if (session) return <Review initial={session} title={title} onExit={() => setSession(null)} />
+
+  if (isWeak)
+    return (
+      <div className="fc">
+        <header className="fc__head">
+          <p className="fc__eyebrow">Practise what you don't know yet</p>
+          <h1>Weak spots</h1>
+          <p className="fc__lede">
+            {list.length} question{list.length === 1 ? '' : 's'} you marked "I don't know yet". Remove them from the <a href="#/saved">weak spots list</a> once you know them.
+          </p>
+        </header>
+        {list.length ? (
+          <button className="btn btn--primary fc-start" onClick={() => setSession([...list].sort(() => Math.random() - 0.5))}>
+            Start: {list.length} cards
+          </button>
+        ) : (
+          <p>
+            No weak spots yet. Press <em>⚐ I don't know yet</em> on any interview question.
+          </p>
+        )}
+      </div>
+    )
 
   const toggleTech = (id: TechId) => {
     const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]
