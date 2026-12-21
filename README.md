@@ -14,6 +14,7 @@ Interview notes, one topic at a time, built from my Notion **FRONTEND-INTERVIEW-
 - **HTML Editor:** `index.html`, `styles.css` and `script.js` tabs with a live page preview and console, like CodePen (9 examples: flexbox, grid, centering, forms, DOM, events, fetch, animation)
 - "Try it" buttons on JavaScript, React and HTML code examples open them in the matching editor
 - **Flashcards with spaced repetition:** about 2,300 cards made from every definition and interview question. Rate each card Again, Hard, Good or Easy and it comes back just before you'd forget it (like Anki). Pick techs, set new cards per day, or practise one topic's cards
+- **Home dashboard:** top navigation (Home, Learn, Practise, Editors, Saved), a "continue learning" banner with your stats, practice tools and course cards; bottom tabs on phones
 - **Progress dashboard (Me):** daily streak, study calendar, progress by tech, and a study plan that spreads topics until your interview date
 - **Backup and restore:** download your progress as a file and restore it on another device
 - **Saved:** weak spots ("I don't know yet" on any question, practise them as flashcards), bookmarks and your own notes on any section

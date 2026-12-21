@@ -8,6 +8,7 @@ const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
 const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { Flashcards } from './components/Flashcards'
 import { InstallButton, UpdateToast } from './components/Pwa'
+import { EditorsPage, HomeDashboard, LearnPage, PracticePage } from './components/Hub'
 import { MockInterview } from './components/MockInterview'
 import { MePage } from './components/MePage'
 import { SavedPage } from './components/SavedPage'
@@ -17,32 +18,6 @@ import { ChallengeList } from './components/ChallengeList'
 import { challengeById } from './challenges/store'
 const ChallengePage = lazy(() => import('./challenges/ChallengePage'))
 import { cardsFor, counts, useCardStore } from './cards'
-
-function RailTool({ href, id, active, label, title, icon, onClose }: { href: string; id: string; active: string | null; label: string; title: string; icon: React.ReactNode; onClose?: () => void }) {
-  return (
-    <a
-      href={href}
-      className={`rail__item rail__item--editor ${active === id ? 'rail__item--active' : ''}`}
-      aria-current={active === id ? 'page' : undefined}
-      aria-label={title}
-      title={title}
-      onClick={onClose}
-    >
-      <span className="rail__badge rail__badge--cards" aria-hidden="true">
-        {icon}
-      </span>
-      <span className="rail__label" aria-hidden="true">
-        {label}
-      </span>
-    </a>
-  )
-}
-
-const svg = (d: string) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-)
 
 function CardsDueDot() {
   const store = useCardStore()
@@ -102,134 +77,6 @@ function Sidebar({
     <>
       <div className={`scrim ${open ? 'scrim--show' : ''}`} onClick={onClose} />
       <div className={`navwrap ${open ? 'navwrap--open' : ''}`}>
-        <nav className="rail" aria-label="Subjects">
-          <a href={`#/${tech.id}`} className="rail__logo" onClick={onClose} aria-label="Frontend Interview Guide home">
-            FIG
-          </a>
-          <RailTool href="#/me" id="me" active={playground} label="Me" title="Your progress, streak, study plan and backup" onClose={onClose} icon={svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0')} />
-          <RailTool href="#/saved" id="saved" active={playground} label="Saved" title="Weak spots, bookmarks and notes" onClose={onClose} icon={svg('M6 3h12v18l-6-4-6 4z')} />
-          <a
-            href="#/flashcards"
-            className={`rail__item rail__item--editor ${playground === 'cards' ? 'rail__item--active' : ''}`}
-            aria-current={playground === 'cards' ? 'page' : undefined}
-            aria-label="Flashcards"
-            title="Flashcards: revise with spaced repetition"
-            onClick={onClose}
-          >
-            <span className="rail__badge rail__badge--cards" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <rect x="3" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-                <path d="M7 3h12a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-              <CardsDueDot />
-            </span>
-            <span className="rail__label" aria-hidden="true">
-              Cards
-            </span>
-          </a>
-          <a
-            href="#/mock-interview"
-            className={`rail__item rail__item--editor ${playground === 'mock' ? 'rail__item--active' : ''}`}
-            aria-current={playground === 'mock' ? 'page' : undefined}
-            aria-label="Mock interview"
-            title="Mock interview: timed questions, answer out loud"
-            onClick={onClose}
-          >
-            <span className="rail__badge rail__badge--cards" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor" />
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </span>
-            <span className="rail__label" aria-hidden="true">
-              Mock
-            </span>
-          </a>
-          <a
-            href="#/challenges"
-            className={`rail__item rail__item--editor ${playground === 'challenges' ? 'rail__item--active' : ''}`}
-            aria-current={playground === 'challenges' ? 'page' : undefined}
-            aria-label="Coding challenges"
-            title="Coding challenges: write code and run tests"
-            onClick={onClose}
-          >
-            <span className="rail__badge rail__badge--cards" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M10.5 13.5l1.5 1.5 3-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="rail__label" aria-hidden="true">
-              Challenges
-            </span>
-          </a>
-          <RailTool href="#/output-quiz" id="quiz" active={playground} label="Output" title="What's the output? quiz" onClose={onClose} icon={svg('M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14M12 18h.01')} />
-          <RailTool href="#/visual" id="visual" active={playground} label="Visual" title="Visual explainers: animated diagrams" onClose={onClose} icon={svg('M5 3l14 9-14 9z')} />
-          <a
-            href="#/playground"
-            className={`rail__item rail__item--editor ${playground === 'js' ? 'rail__item--active' : ''}`}
-            aria-current={playground === 'js' ? 'page' : undefined}
-            aria-label="JavaScript editor"
-            title="JavaScript editor: write and run code"
-            onClick={onClose}
-          >
-            <span className="rail__badge rail__badge--editor" aria-hidden="true">
-              {'{ }'}
-            </span>
-            <span className="rail__label" aria-hidden="true">
-              JS Editor
-            </span>
-          </a>
-          <a
-            href="#/html-editor"
-            className={`rail__item rail__item--editor ${playground === 'html' ? 'rail__item--active' : ''}`}
-            aria-current={playground === 'html' ? 'page' : undefined}
-            aria-label="HTML editor"
-            title="HTML editor: HTML, CSS and JavaScript with a live preview"
-            onClick={onClose}
-          >
-            <span className="rail__badge rail__badge--editor rail__badge--html" aria-hidden="true">
-              {'</>'}
-            </span>
-            <span className="rail__label" aria-hidden="true">
-              HTML Editor
-            </span>
-          </a>
-          <a
-            href="#/react-editor"
-            className={`rail__item rail__item--editor ${playground === 'react' ? 'rail__item--active' : ''}`}
-            aria-current={playground === 'react' ? 'page' : undefined}
-            aria-label="React editor"
-            title="React editor: build components with a live preview"
-            onClick={onClose}
-          >
-            <span className="rail__badge rail__badge--editor rail__badge--react" aria-hidden="true">
-              {'⚛'}
-            </span>
-            <span className="rail__label" aria-hidden="true">
-              React Editor
-            </span>
-          </a>
-          {techs.map((t) => (
-            <a
-              key={t.id}
-              href={`#/${t.id}`}
-              className={`rail__item ${t.id === tech.id && playground === null ? 'rail__item--active' : ''}`}
-              aria-current={t.id === tech.id && playground === null ? 'true' : undefined}
-              aria-label={t.name}
-              title={t.name}
-              onClick={onClose}
-            >
-              <span className="rail__badge" style={{ background: t.badge.bg, color: t.badge.fg }} aria-hidden="true">
-                {t.short}
-              </span>
-              <span className="rail__label" aria-hidden="true">
-                {t.label}
-              </span>
-            </a>
-          ))}
-        </nav>
-
         <nav className="sidebar" aria-label={`${tech.name} topics`}>
           <a href={`#/${tech.id}`} className="sidebar__title" onClick={onClose}>
             {tech.name}
@@ -460,6 +307,101 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
+type Section = 'home' | 'learn' | 'practice' | 'editors' | 'saved' | 'me'
+
+const NAV: { id: Section; label: string; href: string; icon: string }[] = [
+  { id: 'home', label: 'Home', href: '#/', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
+  { id: 'learn', label: 'Learn', href: '#/learn', icon: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5' },
+  { id: 'practice', label: 'Practise', href: '#/practice', icon: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9' },
+  { id: 'editors', label: 'Editors', href: '#/editors', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5' },
+  { id: 'saved', label: 'Saved', href: '#/saved', icon: 'M6 3h12v18l-6-4-6 4z' },
+]
+
+function NavIcon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  )
+}
+
+function TopNav({
+  active,
+  showMenu,
+  onMenu,
+  onSearch,
+  theme,
+  onToggleTheme,
+}: {
+  active: Section | null
+  showMenu: boolean
+  onMenu: () => void
+  onSearch: () => void
+  theme: string
+  onToggleTheme: () => void
+}) {
+  return (
+    <header className="topnav">
+      {showMenu && (
+        <button className="icon-btn menu-btn" onClick={onMenu} aria-label="Open topics">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
+      <a href="#/" className="topnav__logo" aria-label="Frontend Interview Guide home">
+        FIG
+      </a>
+      <nav className="topnav__links" aria-label="Main">
+        {NAV.map((n) => (
+          <a key={n.id} href={n.href} className={`topnav__link ${active === n.id ? 'topnav__link--on' : ''}`} aria-current={active === n.id ? 'page' : undefined}>
+            {n.label}
+            {n.id === 'practice' && <CardsDueDot />}
+          </a>
+        ))}
+      </nav>
+      <button className="topnav__search" onClick={onSearch} aria-label="Search all topics">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+        <span>Search</span>
+        <kbd>/</kbd>
+      </button>
+      <InstallButton />
+      <button className="icon-btn" onClick={onToggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+        {theme === 'dark' ? (
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M13.5 9.6A5.7 5.7 0 0 1 6.4 2.5a5.7 5.7 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+        )}
+      </button>
+      <a href="#/me" className={`topnav__me ${active === 'me' ? 'topnav__me--on' : ''}`} aria-label="Your progress" title="Your progress">
+        <NavIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+      </a>
+    </header>
+  )
+}
+
+function BottomNav({ active }: { active: Section | null }) {
+  const items = [...NAV.filter((n) => n.id !== 'editors'), { id: 'me' as Section, label: 'Me', href: '#/me', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' }]
+  return (
+    <nav className="bottomnav" aria-label="Main">
+      {items.map((n) => (
+        <a key={n.id} href={n.href} className={`bottomnav__item ${active === n.id ? 'bottomnav__item--on' : ''}`} aria-current={active === n.id ? 'page' : undefined}>
+          <NavIcon d={n.icon} />
+          <span>{n.label}</span>
+        </a>
+      ))}
+    </nav>
+  )
+}
+
 export default function App() {
   const route = useHashRoute()
   const [rawSlug, sectionId] = route.split('/')
@@ -477,6 +419,10 @@ export default function App() {
   const isSaved = slug === 'saved'
   const isQuiz = slug === 'output-quiz'
   const isVisual = slug === 'visual'
+  const isHome = slug === '' || slug === undefined
+  const isLearn = slug === 'learn'
+  const isPractice = slug === 'practice'
+  const isEditors = slug === 'editors'
   const toolKind = isMe ? 'me' : isSaved ? 'saved' : isQuiz ? 'quiz' : isVisual ? 'visual' : null
   const toolTitle = isMe ? 'Your progress' : isSaved ? 'Saved' : isQuiz ? "What's the output?" : isVisual ? 'Visual explainers' : ''
   const challenge = isChallenges && sectionId ? challengeById.get(sectionId) : undefined
@@ -494,11 +440,29 @@ export default function App() {
   }, [techId, setSavedTech])
   const [theme, toggleTheme] = useTheme()
   const [navOpen, setNavOpen] = useState(false)
+  const hasSidebar = !!topic || !!routeTech
+  const isHub = isHome || isLearn || isPractice || isEditors
+  const section: Section | null = isHome
+    ? 'home'
+    : isLearn || topic || routeTech || (isCards && cardsTopic)
+      ? 'learn'
+      : isPractice || isCards || isMock || isChallenges || isQuiz || isVisual
+        ? 'practice'
+        : isEditors || isPlayground
+          ? 'editors'
+          : isSaved
+            ? 'saved'
+            : isMe
+              ? 'me'
+              : null
+  useEffect(() => setNavOpen(false), [route])
   const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
-    document.title = toolKind
+    document.title = isHub
+      ? isLearn ? 'Learn | Frontend Interview Guide' : isPractice ? 'Practise | Frontend Interview Guide' : isEditors ? 'Editors | Frontend Interview Guide' : 'Frontend Interview Guide'
+      : toolKind
       ? `${toolTitle} | Frontend Interview Guide`
       : isChallenges
       ? `${challenge ? challenge.title + ' challenge' : 'Coding challenges'} | Frontend Interview Guide`
@@ -511,7 +475,7 @@ export default function App() {
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge, toolKind, toolTitle])
+  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge, toolKind, toolTitle, isHub, isLearn, isPractice, isEditors])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -526,29 +490,36 @@ export default function App() {
   }, [])
 
   return (
-    <div className="app">
+    <div className={`app ${hasSidebar ? 'app--side' : ''}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Sidebar
-        tech={tech}
-        current={topic?.slug}
-        learned={learned}
-        playground={toolKind ?? (isCards ? 'cards' : isMock ? 'mock' : isChallenges ? 'challenges' : playgroundKind)}
-        open={navOpen}
-        onClose={() => setNavOpen(false)}
-        onSearch={() => {
-          setNavOpen(false)
-          setSearchOpen(true)
-        }}
+      <TopNav
+        active={section}
+        showMenu={hasSidebar}
+        onMenu={() => setNavOpen(true)}
+        onSearch={() => setSearchOpen(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
-      <div className="main-col">
-        <div className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open topics">
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
+      <div className="shell">
+        {hasSidebar && (
+          <Sidebar
+            tech={tech}
+            current={topic?.slug}
+            learned={learned}
+            playground={null}
+            open={navOpen}
+            onClose={() => setNavOpen(false)}
+            onSearch={() => {
+              setNavOpen(false)
+              setSearchOpen(true)
+            }}
+          />
+        )}
+        <div className="main-col">
+          {!isHub && (
+            <div className="subbar">
           <nav className="crumbs" aria-label="Breadcrumb">
             {toolKind ? (
               <span className="crumbs__current" aria-current="page">
@@ -618,31 +589,9 @@ export default function App() {
               </>
             )}
           </nav>
-          <InstallButton />
-          <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="Search concepts">
-            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
-          <button
-            className="icon-btn"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {theme === 'dark' ? (
-              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-                <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-                <path d="M13.5 9.6A5.7 5.7 0 0 1 6.4 2.5a5.7 5.7 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-              </svg>
-            )}
-          </button>
-        </div>
-        <main id="main" className={isPlayground || challenge ? 'main--wide' : undefined}>
+            </div>
+          )}
+        <main id="main" className={isPlayground || challenge ? 'main--wide' : isHub ? 'main--hub' : undefined}>
           {isPlayground ? (
             <Suspense fallback={<p className="para">Loading editor…</p>}>
               {playgroundKind === 'react' ? (
@@ -687,11 +636,21 @@ export default function App() {
               tasks={tasks}
               onToggleTask={toggleTask}
             />
-          ) : (
+          ) : isLearn ? (
+            <LearnPage learned={learned} />
+          ) : isPractice ? (
+            <PracticePage />
+          ) : isEditors ? (
+            <EditorsPage />
+          ) : routeTech ? (
             <Home tech={tech} learned={learned} lastTopic={lastTopic} />
+          ) : (
+            <HomeDashboard learned={learned} lastTopic={lastTopic} />
           )}
         </main>
+        </div>
       </div>
+      <BottomNav active={section} />
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
       <UpdateToast />
     </div>
