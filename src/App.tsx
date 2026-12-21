@@ -7,6 +7,7 @@ const Playground = lazy(() => import('./playground/Playground'))
 const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
 const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { Flashcards } from './components/Flashcards'
+import { InstallButton, UpdateToast } from './components/Pwa'
 import { MockInterview } from './components/MockInterview'
 import { ChallengeList } from './components/ChallengeList'
 import { challengeById } from './challenges/store'
@@ -568,6 +569,7 @@ export default function App() {
               </>
             )}
           </nav>
+          <InstallButton />
           <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="Search concepts">
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
               <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -632,6 +634,7 @@ export default function App() {
         </main>
       </div>
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
+      <UpdateToast />
     </div>
   )
 }
