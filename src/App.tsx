@@ -349,8 +349,15 @@ function TopNav({
           </svg>
         </button>
       )}
-      <a href="#/" className="topnav__logo" aria-label="Frontend Interview Guide home">
-        FIG
+      <a href="#/" className="topnav__logo" aria-label="PSS Frontend Interview Guide, home">
+        <span className="logo-p" aria-hidden="true">&lt;</span>
+        <span className="logo-c" aria-hidden="true">PSS</span>
+        <span className="logo-a" aria-hidden="true">
+          {' '}app
+        </span>
+        <span className="logo-p" aria-hidden="true">={'{'}</span>
+        <span className="logo-v" aria-hidden="true">FIG</span>
+        <span className="logo-p" aria-hidden="true">{'}'}/&gt;</span>
       </a>
       <nav className="topnav__links" aria-label="Main">
         {NAV.map((n) => (
