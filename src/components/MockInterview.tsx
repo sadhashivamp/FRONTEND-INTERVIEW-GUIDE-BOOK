@@ -494,7 +494,21 @@ export function MockInterview() {
 
       {history.length > 0 && (
         <section className="fc-section">
-          <h2>Your past interviews</h2>
+          <div className="mi-history__head">
+            <h2>Your past interviews</h2>
+            <button
+              className="link-btn fc-reset"
+              onClick={() => {
+                if (confirm('Clear your past interview scores and start fresh? Questions you were asked before can come up again.')) {
+                  write(HISTORY_KEY, [])
+                  write(ASKED_KEY, [])
+                  setHistory([])
+                }
+              }}
+            >
+              Clear history
+            </button>
+          </div>
           <ul className="mi-history">
             {history.slice(0, 8).map((h) => (
               <li key={h.date}>
