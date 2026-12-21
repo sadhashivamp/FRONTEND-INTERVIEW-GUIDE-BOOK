@@ -244,3 +244,17 @@ export function dueSoon(list: Card[]): number | null {
   }
   return min
 }
+
+// Put cards in today's review (used by the mock interview for questions you missed).
+export function markForReview(ids: string[]) {
+  const now = Date.now()
+  const states = { ...store.states }
+  for (const id of ids) {
+    const prev = states[id]
+    states[id] = prev
+      ? { ...prev, due: now, interval: 0, ease: Math.max(1.3, prev.ease - 0.2) }
+      : { due: now, interval: 0, ease: 2.5, reps: 0, lapses: 0, last: now }
+  }
+  store = { ...store, states }
+  save()
+}

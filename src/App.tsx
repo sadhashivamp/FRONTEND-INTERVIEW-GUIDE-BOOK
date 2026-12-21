@@ -7,6 +7,7 @@ const Playground = lazy(() => import('./playground/Playground'))
 const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
 const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { Flashcards } from './components/Flashcards'
+import { MockInterview } from './components/MockInterview'
 import { cardsFor, counts, useCardStore } from './cards'
 
 function CardsDueDot() {
@@ -56,7 +57,7 @@ function Sidebar({
   tech: Tech
   current?: string
   learned: string[]
-  playground: 'js' | 'react' | 'html' | 'cards' | null
+  playground: 'js' | 'react' | 'html' | 'cards' | 'mock' | null
   open: boolean
   onClose: () => void
   onSearch: () => void
@@ -88,6 +89,24 @@ function Sidebar({
             </span>
             <span className="rail__label" aria-hidden="true">
               Cards
+            </span>
+          </a>
+          <a
+            href="#/mock-interview"
+            className={`rail__item rail__item--editor ${playground === 'mock' ? 'rail__item--active' : ''}`}
+            aria-current={playground === 'mock' ? 'page' : undefined}
+            aria-label="Mock interview"
+            title="Mock interview: timed questions, answer out loud"
+            onClick={onClose}
+          >
+            <span className="rail__badge rail__badge--cards" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span className="rail__label" aria-hidden="true">
+              Mock
             </span>
           </a>
           <a
@@ -393,6 +412,7 @@ export default function App() {
   const editorName =
     playgroundKind === 'react' ? 'React Editor' : playgroundKind === 'html' ? 'HTML Editor' : 'JavaScript Editor'
   const isCards = slug === 'flashcards'
+  const isMock = slug === 'mock-interview'
   const cardsTopic = isCards && sectionId ? topics.find((t) => t.slug === sectionId) : undefined
   const topic = isCards ? undefined : topics.find((t) => t.slug === slug)
   const routeTech = techs.find((t) => t.id === slug)?.id
@@ -411,14 +431,16 @@ export default function App() {
 
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
-    document.title = isCards
+    document.title = isMock
+      ? 'Mock interview | Frontend Interview Guide'
+      : isCards
       ? `${cardsTopic ? cardsTopic.title + ' flashcards' : 'Flashcards'} | Frontend Interview Guide`
       : isPlayground
       ? `${editorName} | Frontend Interview Guide`
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic])
+  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -441,7 +463,7 @@ export default function App() {
         tech={tech}
         current={topic?.slug}
         learned={learned}
-        playground={isCards ? 'cards' : playgroundKind}
+        playground={isCards ? 'cards' : isMock ? 'mock' : playgroundKind}
         open={navOpen}
         onClose={() => setNavOpen(false)}
         onSearch={() => {
@@ -457,7 +479,11 @@ export default function App() {
             </svg>
           </button>
           <nav className="crumbs" aria-label="Breadcrumb">
-            {isCards ? (
+            {isMock ? (
+              <span className="crumbs__current" aria-current="page">
+                Mock interview
+              </span>
+            ) : isCards ? (
               cardsTopic ? (
                 <>
                   <a href="#/flashcards" className="crumbs__tech">
@@ -533,6 +559,8 @@ export default function App() {
                 <Playground />
               )}
             </Suspense>
+          ) : isMock ? (
+            <MockInterview />
           ) : isCards ? (
             <Flashcards topicSlug={cardsTopic?.slug} />
           ) : topic ? (
