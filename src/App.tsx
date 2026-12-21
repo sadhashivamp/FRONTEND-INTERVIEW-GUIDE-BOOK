@@ -8,6 +8,9 @@ const ReactPlayground = lazy(() => import('./playground/ReactPlayground'))
 const HtmlPlayground = lazy(() => import('./playground/HtmlPlayground'))
 import { Flashcards } from './components/Flashcards'
 import { MockInterview } from './components/MockInterview'
+import { ChallengeList } from './components/ChallengeList'
+import { challengeById } from './challenges/store'
+const ChallengePage = lazy(() => import('./challenges/ChallengePage'))
 import { cardsFor, counts, useCardStore } from './cards'
 
 function CardsDueDot() {
@@ -57,7 +60,7 @@ function Sidebar({
   tech: Tech
   current?: string
   learned: string[]
-  playground: 'js' | 'react' | 'html' | 'cards' | 'mock' | null
+  playground: 'js' | 'react' | 'html' | 'cards' | 'mock' | 'challenges' | null
   open: boolean
   onClose: () => void
   onSearch: () => void
@@ -107,6 +110,24 @@ function Sidebar({
             </span>
             <span className="rail__label" aria-hidden="true">
               Mock
+            </span>
+          </a>
+          <a
+            href="#/challenges"
+            className={`rail__item rail__item--editor ${playground === 'challenges' ? 'rail__item--active' : ''}`}
+            aria-current={playground === 'challenges' ? 'page' : undefined}
+            aria-label="Coding challenges"
+            title="Coding challenges: write code and run tests"
+            onClick={onClose}
+          >
+            <span className="rail__badge rail__badge--cards" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M10.5 13.5l1.5 1.5 3-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className="rail__label" aria-hidden="true">
+              Challenges
             </span>
           </a>
           <a
@@ -413,6 +434,8 @@ export default function App() {
     playgroundKind === 'react' ? 'React Editor' : playgroundKind === 'html' ? 'HTML Editor' : 'JavaScript Editor'
   const isCards = slug === 'flashcards'
   const isMock = slug === 'mock-interview'
+  const isChallenges = slug === 'challenges'
+  const challenge = isChallenges && sectionId ? challengeById.get(sectionId) : undefined
   const cardsTopic = isCards && sectionId ? topics.find((t) => t.slug === sectionId) : undefined
   const topic = isCards ? undefined : topics.find((t) => t.slug === slug)
   const routeTech = techs.find((t) => t.id === slug)?.id
@@ -431,7 +454,9 @@ export default function App() {
 
   useEffect(() => {
     if (topic) setLastTopic(topic.slug)
-    document.title = isMock
+    document.title = isChallenges
+      ? `${challenge ? challenge.title + ' challenge' : 'Coding challenges'} | Frontend Interview Guide`
+      : isMock
       ? 'Mock interview | Frontend Interview Guide'
       : isCards
       ? `${cardsTopic ? cardsTopic.title + ' flashcards' : 'Flashcards'} | Frontend Interview Guide`
@@ -440,7 +465,7 @@ export default function App() {
       : topic
         ? `${topic.title} | Frontend Interview Guide`
         : 'Frontend Interview Guide'
-  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock])
+  }, [topic, setLastTopic, isPlayground, editorName, isCards, cardsTopic, isMock, isChallenges, challenge])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -463,7 +488,7 @@ export default function App() {
         tech={tech}
         current={topic?.slug}
         learned={learned}
-        playground={isCards ? 'cards' : isMock ? 'mock' : playgroundKind}
+        playground={isCards ? 'cards' : isMock ? 'mock' : isChallenges ? 'challenges' : playgroundKind}
         open={navOpen}
         onClose={() => setNavOpen(false)}
         onSearch={() => {
@@ -479,7 +504,25 @@ export default function App() {
             </svg>
           </button>
           <nav className="crumbs" aria-label="Breadcrumb">
-            {isMock ? (
+            {isChallenges ? (
+              challenge ? (
+                <>
+                  <a href="#/challenges" className="crumbs__tech">
+                    Challenges
+                  </a>
+                  <span className="crumbs__sep" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="crumbs__current" aria-current="page">
+                    {challenge.title}
+                  </span>
+                </>
+              ) : (
+                <span className="crumbs__current" aria-current="page">
+                  Coding challenges
+                </span>
+              )
+            ) : isMock ? (
               <span className="crumbs__current" aria-current="page">
                 Mock interview
               </span>
@@ -548,7 +591,7 @@ export default function App() {
             )}
           </button>
         </div>
-        <main id="main" className={isPlayground ? 'main--wide' : undefined}>
+        <main id="main" className={isPlayground || challenge ? 'main--wide' : undefined}>
           {isPlayground ? (
             <Suspense fallback={<p className="para">Loading editor…</p>}>
               {playgroundKind === 'react' ? (
@@ -559,6 +602,14 @@ export default function App() {
                 <Playground />
               )}
             </Suspense>
+          ) : isChallenges ? (
+            challenge ? (
+              <Suspense fallback={<p className="para">Loading editor…</p>}>
+                <ChallengePage challenge={challenge} />
+              </Suspense>
+            ) : (
+              <ChallengeList />
+            )
           ) : isMock ? (
             <MockInterview />
           ) : isCards ? (
