@@ -154,9 +154,29 @@ export function HomeDashboard({ learned, lastTopic }: { learned: string[]; lastT
         </div>
         <CourseGrid learned={learned} />
       </section>
+      <BookBanner />
     </div>
   )
 }
+
+function BookBanner() {
+  return (
+    <a className="book-banner" href={BOOK_URL} target="_blank" rel="noopener noreferrer">
+      <span className="book-banner__cover" aria-hidden="true">
+        <b>Frontend</b>
+        <b>Interview</b>
+        <b>Guide</b>
+      </span>
+      <span className="book-banner__text">
+        <b>Get the PDF book</b>
+        <small>All of this guide as a 711-page book to read offline: 138 chapters with code and interview answers. Free 32-page sample available.</small>
+      </span>
+      <span className="book-banner__cta">Get it</span>
+    </a>
+  )
+}
+
+export const BOOK_URL = 'https://ramulix.gumroad.com/l/frontend-interview-guide'
 
 // ---------- learn / practise / editors ----------
 export function LearnPage({ learned }: { learned: string[] }) {
@@ -175,6 +195,7 @@ export function LearnPage({ learned }: { learned: string[] }) {
         <span aria-hidden="true">→</span>
       </a>
       <CourseGrid learned={learned} />
+      <BookBanner />
     </div>
   )
 }
